@@ -1,0 +1,1475 @@
+<title>Purse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Great+Vibes&display=swap">
+<style>
+:root{
+  --bg:#f3e4ec; --card:#fffafc; --ink:#2b0d1c; --soft:#74505f; --line:#e3c9d5;
+  --cherry:#a80f3c; --on-cherry:#ffffff; --pist:#c3da7f; --on-pist:#26300a;
+  --bagbody:#e9c3d3; --bagline:#2b0d1c; --field:#ffffff; --warn:#a33a00;
+}
+/* One look everywhere, whatever the phone's dark mode says. */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{color-scheme:only light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:20px 16px calc(110px + env(safe-area-inset-bottom))}
+h1,h2,.num{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:28px;line-height:1.1;font-weight:800;margin:0;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.2;font-weight:700;margin:28px 0 10px}
+p{margin:0}
+.soft{color:var(--soft);font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+.view[hidden]{display:none}
+.bagwrap{margin:6px auto 0;max-width:340px}
+.bagwrap svg{display:block;width:100%;height:auto;overflow:visible}
+#fill{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.nudge{text-align:center;font-weight:600;font-size:17px;margin:4px auto 18px;max-width:32ch;text-wrap:balance}
+.primary{display:block;width:100%;border:0;border-radius:16px;background:var(--cherry);color:var(--on-cherry);font-weight:700;font-size:18px;padding:16px;min-height:56px}
+.primary:active{transform:translateY(1px)}
+.plain{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px}
+.card{background:var(--card);border-radius:18px;padding:4px 16px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);min-height:52px}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.row .num{font-weight:700;white-space:nowrap}
+.row small{display:block;color:var(--soft);font-size:14px}
+.x{border:0;background:transparent;color:var(--soft);min-width:44px;min-height:44px;margin-right:-12px;font-size:22px;line-height:1}
+.check{width:26px;height:26px;flex:none;accent-color:var(--cherry)}
+.done .grow,.done .num{opacity:.55;text-decoration:line-through}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:7px}
+.meter i{display:block;height:100%;background:var(--pist);border-radius:9px}
+.meter i.low{background:var(--cherry)}
+.empty{padding:18px 0;color:var(--soft)}
+.saved{background:var(--pist);color:var(--on-pist);border-radius:18px;padding:16px;margin:14px 0}
+.saved .num{font-size:30px;font-weight:800;line-height:1.1}
+form.inline{display:grid;grid-template-columns:1fr 104px;gap:8px;margin:14px 0 6px}
+form.inline .primary{grid-column:1/-1;font-size:16px;min-height:50px;padding:12px}
+input[type=text],input[type=date],textarea,.amt{width:100%;min-width:0;border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:12px;font-size:16px;min-height:48px}
+textarea{min-height:110px;font-size:16px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(7,auto);gap:1px}
+nav button{border:0;background:transparent;border-radius:12px;min-height:50px;padding:0 3px;font-weight:600;font-size:13px;color:var(--soft)}
+.pick{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.pick img{width:52px;height:52px;object-fit:cover;border-radius:12px}
+#wishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#wishes .empty{grid-column:1/-1}
+.full{grid-column:1/-1;font-weight:600;font-size:15px}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px}
+.row small.late{color:var(--warn);font-weight:600}
+.plan textarea{margin-top:10px}
+#holdrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#holdrow[hidden]{display:none}
+select{border:1.5px solid var(--line);background:var(--field);border-radius:12px;padding:0 12px;font-size:16px;min-height:48px;width:100%}
+nav div{overflow-x:auto;scrollbar-width:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:14px 0}
+.seg button{border:0;background:transparent;border-radius:11px;min-height:44px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.trip{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px}
+.trip.dream{background:transparent;border:2px dashed var(--line)}
+.trip .top{align-items:flex-start;gap:10px}
+.trip .top strong{font:800 24px/1.15 "Bricolage Grotesque",sans-serif;display:block;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.tiles div{background:var(--bg);border-radius:14px;padding:10px;font-size:14px;color:var(--soft);line-height:1.25}
+.tiles b{display:block;color:var(--ink);font:800 21px/1.15 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stack{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;background:var(--line);margin-bottom:6px}
+.stack i{display:block;height:100%}
+.trip h3{font-size:16px;margin:16px 0 8px}
+.trip .item{display:flex;align-items:center;gap:10px;min-height:44px}
+.trip .item .grow{flex:1}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+/* The bag: sequins twinkle, a gleam sweeps across, and stars pop. Tap it for extra sparkle. */
+@keyframes twinkle{0%,70%,100%{opacity:1}82%{opacity:.25}}
+@keyframes sweep{0%,55%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(480px) skewX(-18deg)}}
+@keyframes pop{0%,60%,100%{transform:scale(0) rotate(0)}80%{transform:scale(1) rotate(45deg)}}
+.tw{animation:twinkle 2.8s infinite}
+.gleam{animation:sweep 4.5s infinite ease-in-out}
+.star{fill:#fff;stroke:#e0257e;stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:pop 3.2s infinite ease-in-out}
+html,body,dialog,dialog *,main *,nav *{touch-action:pan-x pan-y}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+input[type=range]{touch-action:pan-y}
+button,nav,h1,h2,.bagwrap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:relative}
+#quizword{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:34px;letter-spacing:-.01em;line-height:1.2;text-align:center;margin:10px 0 14px;color:var(--cherry);overflow-wrap:anywhere}
+#quizopts{display:grid;gap:8px}
+#quizopts .plain{min-height:50px;opacity:1;color:var(--ink)}
+#quizopts .right{background:var(--pist);color:var(--on-pist);border-color:var(--on-pist)}
+#quizopts .wrong{border-color:var(--cherry);text-decoration:line-through}
+#quizmsg{font-weight:600;min-height:24px;margin-top:12px;text-align:center}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+@keyframes unclasp{0%{transform:none}35%{transform:scale(1.07) rotate(-3deg)}70%{transform:scale(1.04) rotate(2deg) translateY(-8px)}100%{transform:none}}
+@keyframes shake{20%,60%{transform:rotate(-2deg)}40%,80%{transform:rotate(2deg)}}
+@keyframes fly{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translate(-50%,-120px) scale(1.15);opacity:0}}
+dialog[open]{animation:rise .28s ease-out}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* What's left, as a slim satin ribbon under the purse: blush to lilac, edged in the clutch's gold. */
+.bagrow{margin:42px 0 18px}
+.bagrow .bagwrap{margin:0 auto;max-width:none}
+#tube{position:relative;z-index:2;width:70%;max-width:270px;height:10px;margin:-14px auto 0;padding:2px;border-radius:9px;background:#fffaf3;border:1px solid #c9963f;overflow:hidden}
+#level{display:block;height:100%;border-radius:9px;transition:width .9s ease-out;
+  background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%) 160% 0/250% 100% no-repeat,
+    linear-gradient(90deg,#f3b0a5,#ec9bb4 55%,#bfa3df);animation:glitter 5s ease-in-out infinite}
+@keyframes glitter{0%,45%{background-position:160% 0,0 0}100%{background-position:-60% 0,0 0}}
+@media (prefers-reduced-motion:reduce){#level{animation:none;transition:none}}
+.bagwrap{cursor:pointer}
+nav div{grid-template-columns:repeat(4,1fr);gap:4px}
+nav button{font-size:15px}
+#gear{position:absolute;top:14px;right:62px;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:20px;line-height:1}
+.view h1{padding-right:104px}
+#v-back h1,#v-back h1+p{display:none}
+#v-back .saved{margin-top:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.split>div+div{border-left:1.5px solid rgba(38,48,10,.25);padding-left:16px}
+#v-back .tick{font-size:15px;font-weight:600;margin-top:4px}
+/* Later stages of a return only take up room once something's in them. */
+#v-back h2:has(+#b-sent>.empty),#b-sent:has(.empty),#v-back h2:has(+#b-back>.empty),#b-back:has(.empty){display:none}
+#monthseg{display:grid;grid-template-columns:repeat(4,auto);gap:2px;background:var(--card);border-radius:14px;padding:4px;margin:16px 0}
+#monthseg button{border:0;background:transparent;border-radius:11px;min-height:42px;padding:0 4px;font-weight:700;font-size:14px}
+#monthseg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+[data-m][hidden]{display:none}
+#monthseg button[aria-pressed=true]:focus-visible,#planseg button[aria-pressed=true]:focus-visible,.seg button[aria-pressed=true]:focus-visible{outline:none}
+.addpay{margin-top:10px}.addpay summary{color:var(--cherry)}
+#planseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:0 104px 18px 0}
+#planseg[hidden]{display:none}
+#planseg button{border:0;background:transparent;border-radius:11px;min-height:40px;font-weight:700}
+#planseg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#charms{display:flex;justify-content:center;gap:14px;margin:-4px 0 16px}
+.charm svg{display:block;width:22px;height:22px;overflow:visible}
+.charm path{fill:none;stroke:#c9a56a;stroke-width:1.2;opacity:.45}
+.charm.on path{fill:#d9a53f;stroke:#a8772a;opacity:1}
+.charm.on{filter:drop-shadow(0 1px 1.5px rgba(120,70,20,.45))}
+.charm.now path{opacity:1;stroke-dasharray:2 2}
+.charm.off path{opacity:.16}
+.recap{position:relative;background:#fffaf3;border:1px solid #c9963f;outline:1px solid #c9963f;outline-offset:-6px;border-radius:18px;padding:18px 22px;margin-bottom:16px;color:#3d1220}
+.recap .x{position:absolute;top:8px;right:20px}
+.recap .script,.darling{font-family:"Great Vibes","Snell Roundhand",cursive;text-align:center;color:#5b0f2e}
+.recap .script{font-size:36px;line-height:1.1;margin-bottom:8px}
+.darling{font-size:27px;line-height:1.2;margin-top:10px!important;text-wrap:balance}
+.recap .item,.nextout{display:flex;align-items:center;gap:10px;min-height:36px}
+.recap .grow,.nextout .grow{flex:1;min-width:0}
+#quick{margin:0 0 14px}#quick:empty{display:none}
+.chip{background:var(--card)}
+.nextout{width:100%;border:0;background:var(--card);border-radius:18px;padding:12px 16px;text-align:left;margin-bottom:4px}
+.nextout small,.nextout b{display:block}.nextout small{color:var(--soft);font-size:14px}
+.hist{margin-bottom:10px}
+.hist summary{display:flex;align-items:center;gap:12px;min-height:52px;font-weight:600;cursor:pointer;list-style:none}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary::before{content:"›";font-size:22px;line-height:1;transition:transform .2s}
+.hist[open] summary::before{transform:rotate(90deg)}
+.hist summary .grow{flex:1}
+#closet{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.peg{width:92px;height:72px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:6px;font-size:30px;font-weight:700;color:var(--cherry)}
+.peg img{width:100%;height:100%;object-fit:contain;display:block}
+.plus2{border-style:dashed;border-color:var(--cherry)}
+.fillpic{position:relative;display:block;width:100%;height:100%}
+.fillpic img{position:absolute;inset:0}
+.fillpic .grey{filter:grayscale(1);opacity:.5}
+/* Closing a pop-up hands focus back to the purse, so no box around it. With a keyboard, the bar glows gold instead. */
+.bagwrap:focus,.bagwrap:focus-visible{outline:none}
+@media (hover:hover){.bagwrap:focus-visible+#tube{box-shadow:0 0 0 3px rgba(201,150,63,.45)}}
+.bagwrap .star{stroke:#c9963f;stroke-width:.5}
+/* Before there's a bag, the gold plaque itself is what you tap to log. */
+#open{position:absolute;z-index:3;left:30%;top:24%;width:40%;height:34%;border:0;border-radius:60px;background:transparent}
+#open[hidden]{display:none}
+.flapbox{position:absolute;inset:0;z-index:4;pointer-events:none;perspective:760px}
+.flap,.front,.lining{position:absolute;inset:0}
+.flap{transform-style:preserve-3d;transition:transform .55s cubic-bezier(.45,.05,.25,1)}
+.flap.up{transform:rotateX(112deg)}
+.front{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.front svg{width:100%;height:auto}
+/* Blush satin inside, darker toward the opening. */
+.lining{background:linear-gradient(#8d4a55,#d99aa0 38%,#f3cfc9 70%)}
+.lining.back{background:linear-gradient(#f6d9d3,#e2a9ab);transform:translateZ(-1px)}
+.lining.pocket{background:none}
+.slip{position:absolute;background:#fffaf3;border:1px solid #c9963f;border-radius:10px;box-shadow:0 -2px 8px rgba(70,25,20,.35);text-align:center;padding-top:10px;transition:transform .42s cubic-bezier(.2,.8,.3,1) .3s}
+.slip.out{transform:translateY(var(--lift))}
+.slip span{font-family:"Great Vibes","Snell Roundhand",cursive;font-size:26px;line-height:1.1;color:#5b0f2e}
+#add{background:#fffaf3;border-top:1px solid #c9963f}
+#addt{font-family:"Great Vibes","Snell Roundhand",cursive;font-weight:400;font-size:34px;color:#5b0f2e}
+#add.frompurse[open]{animation:none}
+dialog::backdrop{animation:dim .4s ease-out}
+@keyframes dim{from{opacity:0}}
+.fly{position:absolute;z-index:6;left:50%;top:38%;font:800 34px "Bricolage Grotesque",sans-serif;color:var(--cherry);pointer-events:none;animation:fly 1.5s ease-out forwards}
+@media (prefers-reduced-motion:reduce){dialog[open],.popped svg,.shake svg{animation:none}.fly{display:none}}
+#swopen{position:absolute;top:14px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:20px;line-height:1}
+.view h1{padding-right:52px}
+.bagwrap{position:relative}
+.bagwrap svg{position:relative;z-index:1;pointer-events:none}
+#bagadd{position:absolute;left:0;top:3.5%;width:100%;height:88%;min-height:0;background:var(--card);justify-content:flex-end;padding-bottom:10px}
+#bagadd b{font-size:46px}
+#bagadd[hidden],#bagzoom[hidden]{display:none!important}
+#photo{transform-box:fill-box;transform-origin:center}
+#veil{transform-box:fill-box;transform-origin:50% 0;transition:transform .7s ease-out}
+.beads{stroke:#c9963f;stroke-width:3;stroke-linecap:round;stroke-dasharray:0 3.3}
+rect.beads,path.beads:not(.fine){fill:none}
+.beads.fine{stroke-width:1.7;stroke-dasharray:0 2}
+@media (prefers-reduced-motion:reduce){#veil{transition:none}}
+@keyframes flap{0%,45%,100%{transform:scaleX(1)}20%{transform:scaleX(.35)}}
+@keyframes drift{0%,100%{transform:translate(0,0)}25%{transform:translate(-9px,-8px)}50%{transform:translate(-3px,-16px)}75%{transform:translate(8px,-7px)}}
+.wing{animation:flap 2.2s infinite ease-in-out}
+.flutter{animation:drift 6s infinite ease-in-out}
+.flutter .wing{animation-duration:.7s}
+.glam .wing{animation-duration:.35s}
+@media (prefers-reduced-motion:reduce){.wing,.flutter{animation:none!important}}
+.glam .tw{animation-duration:.5s}
+.glam .gleam{animation-duration:1.1s}
+.glam .star{animation-duration:.9s}
+@media (prefers-reduced-motion:reduce){.tw,.gleam,.star{animation:none}.gleam{display:none}}
+.ghost{color:var(--soft);min-height:44px;padding:2px 0}
+.ghost .grow{text-decoration:line-through;font-size:15px}
+.ghost .x{color:var(--cherry);position:static;background:transparent}
+#wishes .ghost{grid-column:1/-1}
+.pen{font-size:19px;margin-right:-14px}
+.clock{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;color:var(--cherry);line-height:1.2;margin-top:4px}
+#tip{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+#tip p{margin-top:4px}
+#tip p:empty{display:none}
+#tipleft{font-weight:700;font-size:17px}
+#verdict{display:inline-block;border-radius:9px;padding:3px 10px;font-weight:700;background:var(--line);color:var(--ink)}
+#verdict:empty{display:none}
+#verdict.yes{background:var(--pist);color:var(--on-pist)}
+#verdict.no{background:var(--cherry);color:var(--on-cherry)}
+.plus{border:2.5px dashed var(--cherry);background:transparent;color:var(--cherry);border-radius:18px;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700}
+.plus b{font:800 88px/.85 "Bricolage Grotesque",sans-serif}
+.plus:active{background:var(--card)}
+.wish{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.wish .pic{display:grid;place-items:center;width:100%;aspect-ratio:1;border:0;padding:0;background:var(--bagbody);color:var(--ink);font-weight:600;font-size:15px}
+.wish .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.wish .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-wrap:anywhere}
+.wish .body .num{font-size:20px;font-weight:800}
+.wish .body b{font-weight:600;line-height:1.25}
+.wish a{color:var(--cherry);font-weight:600;font-size:15px;padding:6px 0}
+.wish .plain{width:100%;margin-top:auto;padding:8px;font-size:15px}
+.wish .x{position:absolute;top:6px;right:6px;margin:0;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--ink)}
+.lk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-bottom:6px}
+.tiny{border:0;background:transparent;color:var(--soft);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:0;min-height:44px}
+.wish .meter{height:6px;margin:0 0 8px}
+.plan .say{font-size:18px;line-height:1.4;margin:10px 0 14px}
+.plan .lk{margin:4px 0 14px}
+.plan .lk .amt{flex:1;width:auto}
+.mid{display:block;margin:6px auto 0}
+.thumb{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}
+.outing{margin-bottom:14px;padding:14px 16px}
+.outing .top{gap:12px;align-items:flex-start}
+.outing .top .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.outing .top .num{font-size:26px;font-weight:800;line-height:1.1}
+.outing strong{font-size:18px;display:block;line-height:1.25}
+.outing ul{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+.outing li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.fit{margin-top:10px;font-weight:600;font-size:15px}
+.fit.over{color:var(--warn)}
+.line{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:10px;margin-bottom:8px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding:12px 0;margin-top:12px;font-weight:700}
+.total .num{font-size:28px;font-weight:800}
+nav button[aria-current=page]{background:var(--ink);color:var(--card)}
+dialog{border:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);width:100%;max-width:480px;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(30,5,17,.55)}
+.big{display:flex;align-items:center;justify-content:center;gap:4px;margin:8px 0 14px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:48px}
+.big input{width:180px;border:0;border-bottom:3px solid var(--cherry);background:transparent;font:inherit;padding:0;border-radius:0;text-align:left}
+.big input:focus{outline:0}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.chips span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1.5px solid var(--line);border-radius:14px;min-height:70px;padding:6px;font-size:14px;line-height:1.2;font-weight:600}
+.chips b{font-size:22px;line-height:1.3}
+.chips input:checked+span{background:var(--pist);color:var(--on-pist);border-color:var(--on-pist)}
+.chips input:focus-visible+span{outline:3px solid var(--cherry);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:448px;margin:0 auto;background:var(--ink);color:var(--card);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;min-height:52px}
+#toast[hidden]{display:none}
+#toast span{flex:1}
+#toast button{border:0;background:var(--pist);color:var(--on-pist);border-radius:10px;font-weight:700;min-height:40px;padding:0 14px}
+#warn{background:var(--card);color:var(--warn);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+@media (prefers-reduced-motion:reduce){#fill{transition:none}}
+</style>
+
+<main>
+  <p id="warn" hidden>This browser isn't saving your entries. Turn off private browsing, then reopen Purse.</p>
+
+  <div id="planseg" role="group" aria-label="Plans" hidden><button type="button" data-p="out">Outings</button><button type="button" data-p="trip">Trips</button></div>
+  <button type="button" id="gear" aria-label="Limits and settings">&#9881;&#65038;</button>
+  <button type="button" id="swopen" aria-label="Switch devices" aria-haspopup="dialog">&#8644;&#65038;</button>
+  <dialog id="swdlg" aria-labelledby="swt">
+    <div class="top"><h2 id="swt" style="margin:0">Switch devices</h2><button type="button" class="x" id="swclose" aria-label="Close">×</button></div>
+    <p style="margin:10px 0 14px">This moves everything in Purse: spending, bills, trips, wishes, photos, and limits. It replaces what's on the other device.</p>
+    <button class="primary" type="button" id="swcopy">Copy everything from here</button>
+    <button class="plain" type="button" id="swpaste" style="width:100%;margin-top:10px;min-height:52px">Paste everything to here</button>
+  </dialog>
+
+  <section class="view" id="v-today">
+    <h1 id="hello" class="sr">Your purse</h1>
+    <p class="sr" id="weekline"></p>
+    <div class="bagrow">
+    <div class="bagwrap">
+      <button type="button" id="open" aria-label="Log spending"></button>
+      <button type="button" class="plus" id="bagadd"><b aria-hidden="true">+</b><span>Add your bag photo</span></button>
+      <svg viewBox="36 18 248 172" role="img" aria-labelledby="bagt">
+        <title id="bagt">Money left this week</title>
+        <defs>
+          <clipPath id="clutch"><rect x="28" y="24" width="264" height="152" rx="7"/></clipPath>
+          <clipPath id="flap"><path d="M28 24 H292 V48 L166 126 Q160 130 154 126 L28 48 Z"/></clipPath>
+          <pattern id="seq" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e9cfc9"/><circle cx="2" cy="2" r="2.5" fill="#fbeae6"/><circle cx="6" cy="6" r="2.5" fill="#f4dcd9"/><circle cx="6" cy="2" r="2.3" fill="#e7dbe6"/><circle cx="2" cy="6" r="2.3" fill="#fff6f0"/><circle cx="1.4" cy="1.4" r=".7" fill="#fff"/><circle cx="5.4" cy="5.4" r=".7" fill="#fff"/></pattern>
+          <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#6b3a2a" stop-opacity=".28"/></linearGradient>
+          <linearGradient id="gleam"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <radialGradient id="floor"><stop offset="0" stop-color="#2b0514" stop-opacity=".35"/><stop offset="1" stop-color="#2b0514" stop-opacity="0"/></radialGradient>
+          <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <ellipse cx="160" cy="178" rx="146" ry="9" fill="url(#floor)"/>
+        <g clip-path="url(#clutch)">
+          <g id="drawn">
+            <rect x="28" y="24" width="264" height="152" fill="url(#seq)"/><g id="bodyart"></g>
+            <path d="M28 54 L154 132 Q160 136 166 132 L292 54" fill="none" stroke="#5a2f22" stroke-opacity=".5" stroke-width="7" filter="url(#blur)"/>
+            <g clip-path="url(#flap)"><rect x="28" y="24" width="264" height="110" fill="url(#seq)"/><g id="flapart"></g></g>
+            <path class="beads" d="M28 48 L154 126 Q160 130 166 126 L292 48"/>
+            <rect x="28" y="24" width="264" height="152" fill="url(#shade)"/>
+            <rect class="beads" x="30.5" y="26.5" width="259" height="147" rx="5"/>
+          </g>
+          <image id="photo" x="28" y="24" width="264" height="152" preserveAspectRatio="xMidYMid slice" display="none"/>
+          <rect class="gleam" x="-90" y="10" width="70" height="180" fill="url(#gleam)"/>
+          <rect id="veil" x="28" y="24" width="264" height="152" fill="var(--bg)" opacity=".84"/>
+        </g>
+        <g id="stars" aria-hidden="true"></g>
+        <!-- A small gold clasp with a beaded rim, engraved with the amount. -->
+        <defs>
+          <linearGradient id="gold" x1=".1" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#f3dfae"/><stop offset=".3" stop-color="#d8b46c"/><stop offset=".5" stop-color="#ecd294"/><stop offset=".75" stop-color="#c79a4e"/><stop offset="1" stop-color="#a87a35"/></linearGradient>
+          <filter id="seat" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="1.5"/></filter>
+        </defs>
+        <g id="clasp"><ellipse cx="161.2" cy="91.8" rx="37.5" ry="21" fill="#4a2410" opacity=".5" filter="url(#seat)"/>
+        <ellipse cx="160" cy="89.5" rx="36" ry="19.5" fill="#9a6d2c"/>
+        <ellipse cx="160" cy="89.5" rx="36" ry="19.5" fill="none" stroke="#b98a3d" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 3.1"/>
+        <ellipse cx="159.6" cy="89" rx="36" ry="19.5" fill="none" stroke="#f6e3b4" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0 3.1"/>
+        <!-- Garnet enamel underneath, with a layer of gold on top that drains from the top down. -->
+        <defs><radialGradient id="enamel" cx=".5" cy=".72" r=".68"><stop offset="0" stop-color="#d0315a"/><stop offset=".45" stop-color="#a0193f"/><stop offset=".85" stop-color="#5f0a24"/><stop offset="1" stop-color="#3d0416"/></radialGradient>
+          <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".78"/><stop offset=".55" stop-color="#ffd9e2" stop-opacity=".22"/><stop offset="1" stop-color="#ffd9e2" stop-opacity="0"/></linearGradient>
+          <filter id="soft1" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation=".55"/></filter>
+          <clipPath id="goldleft"><rect id="lvlow" x="120" y="73" width="80" height="40"/></clipPath><clipPath id="goldgone"><rect id="lvhigh" x="120" y="60" width="80" height="13"/></clipPath></defs>
+        <ellipse cx="160" cy="89.5" rx="32.6" ry="16.2" fill="url(#enamel)" stroke="#8f6427" stroke-width=".5"/>
+        <!-- Gloss: a window of light on the dome, a bright glint, and light bouncing along the lower edge. -->
+        <path d="M133 86.2C135 78.6 146 75 160 75S185 78.6 187 86.2C180 81.6 171 80.2 160 80.2S140 81.6 133 86.2Z" fill="url(#gloss)" filter="url(#soft1)"/>
+        <ellipse cx="142.5" cy="79.6" rx="4.6" ry="1.5" transform="rotate(-19 142.5 79.6)" fill="#fff" opacity=".9" filter="url(#soft1)"/>
+        <path d="M136 99.2Q147 104.4 160 104.4T184 99.2" fill="none" stroke="#ff9db4" stroke-opacity=".6" stroke-width="1" stroke-linecap="round" filter="url(#soft1)"/>
+        <g clip-path="url(#goldleft)"><ellipse cx="160" cy="89.5" rx="32.6" ry="16.2" fill="url(#gold)"/></g>
+        <path d="M132 83.5Q142 75.6 161 75.4" fill="none" stroke="#fff6dc" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"/></g>
+        <!-- The number is dark where there's gold behind it and pale gold where there's enamel. -->
+        <g clip-path="url(#goldleft)"><text id="left" x="160" y="98" text-anchor="middle" fill="#4a1a0c" font-family="'Great Vibes', 'Snell Roundhand', cursive" font-size="27" style="filter:drop-shadow(0 .7px 0 rgba(255,244,212,.75))"></text></g>
+        <g clip-path="url(#goldgone)" aria-hidden="true"><text id="left2" x="160" y="98" text-anchor="middle" fill="#fbe6b6" font-family="'Great Vibes', 'Snell Roundhand', cursive" font-size="27"></text></g>
+        <text id="leftlab" x="160" y="98" display="none"></text>
+      </svg>
+      <template><!-- The pink shoulder bag, put away. -->
+      <svg viewBox="0 0 320 250">
+        <title id="bagt">Money left this week</title>
+        <defs><clipPath id="body"><path d="M50 104 Q160 146 270 104 L288 206 Q291 236 260 236 L60 236 Q29 236 32 206 Z"/></clipPath></defs>
+        <defs>
+          <radialGradient id="sq0" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3f0"/><stop offset=".45" stop-color="#ff6fb1"/><stop offset="1" stop-color="#e0257e"/></radialGradient>
+          <radialGradient id="sq1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff5fa"/><stop offset=".5" stop-color="#ff9ccb"/><stop offset="1" stop-color="#f2539b"/></radialGradient>
+          <radialGradient id="sq2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc2de"/><stop offset=".5" stop-color="#f2388c"/><stop offset="1" stop-color="#b9125f"/></radialGradient>
+          <linearGradient id="satin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ada"/><stop offset=".35" stop-color="#ff6cc6"/><stop offset=".5" stop-color="#ff86d1"/><stop offset="1" stop-color="#f647ad"/></linearGradient>
+          <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a2ff"/><stop offset="1" stop-color="#7a35c9"/></linearGradient>
+          <linearGradient id="gleam"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <defs>
+          <linearGradient id="strap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fd0"/><stop offset="1" stop-color="#e2479f"/></linearGradient>
+          <linearGradient id="sides"><stop offset="0" stop-color="#5a0838" stop-opacity=".5"/><stop offset=".16" stop-color="#5a0838" stop-opacity=".08"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".84" stop-color="#5a0838" stop-opacity=".08"/><stop offset="1" stop-color="#5a0838" stop-opacity=".5"/></linearGradient>
+          <linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a0838" stop-opacity=".22"/><stop offset=".2" stop-color="#5a0838" stop-opacity="0"/><stop offset=".72" stop-color="#5a0838" stop-opacity="0"/><stop offset="1" stop-color="#5a0838" stop-opacity=".45"/></linearGradient>
+          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9bfc9"/><stop offset=".6" stop-color="#eef1f5"/><stop offset="1" stop-color="#7d8592"/></linearGradient>
+          <radialGradient id="floor"><stop offset="0" stop-color="#2b0514" stop-opacity=".38"/><stop offset="1" stop-color="#2b0514" stop-opacity="0"/></radialGradient>
+          <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <ellipse cx="160" cy="238" rx="140" ry="11" fill="url(#floor)"/>
+        <path d="M66 112 C74 16 246 16 254 112" fill="none" stroke="#9c2467" stroke-width="7" stroke-linecap="round"/>
+        <path d="M62 104 C66 -4 254 -4 258 104" fill="none" stroke="#a82a70" stroke-width="13" stroke-linecap="round"/>
+        <path d="M62 104 C66 -4 254 -4 258 104" fill="none" stroke="url(#strap)" stroke-width="10.5" stroke-linecap="round"/>
+        <path d="M60 102 C64 -7 256 -7 260 102" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+        <g clip-path="url(#body)">
+          <rect x="20" y="90" width="280" height="160" fill="var(--bagbody)"/>
+          <g id="fill"><path d="M0 104 Q40 94 80 104 T160 104 T240 104 T320 104 V260 H0 Z" fill="url(#satin)"/><g id="sequins"></g></g>
+          <rect class="gleam" x="-90" y="80" width="70" height="180" fill="url(#gleam)"/>
+        </g>
+        <g clip-path="url(#body)">
+          <rect x="20" y="90" width="280" height="160" fill="url(#sides)"/>
+          <rect x="20" y="90" width="280" height="160" fill="url(#base)"/>
+          <g filter="url(#blur)" fill="none" stroke-linecap="round">
+            <path d="M66 116 Q84 150 70 196" stroke="#5a0838" stroke-opacity=".3" stroke-width="5"/><path d="M76 118 Q95 150 82 190" stroke="#fff" stroke-opacity=".4" stroke-width="5"/>
+            <path d="M254 116 Q236 150 250 196" stroke="#5a0838" stroke-opacity=".3" stroke-width="5"/><path d="M244 118 Q225 150 238 190" stroke="#fff" stroke-opacity=".4" stroke-width="5"/>
+            <path d="M118 128 Q126 142 120 160" stroke="#5a0838" stroke-opacity=".2" stroke-width="4"/><path d="M204 128 Q196 142 202 160" stroke="#5a0838" stroke-opacity=".2" stroke-width="4"/>
+          </g>
+          <path d="M50 104 L32 206 Q29 236 60 236 L260 236 Q291 236 288 206 L270 104" fill="none" stroke="#c23a86" stroke-width="13" stroke-linejoin="round"/>
+          <path d="M50 104 L32 206 Q29 236 60 236 L260 236 Q291 236 288 206 L270 104" fill="none" stroke="#ff86c8" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M50 113 Q160 155 270 113" fill="none" stroke="#a82a70" stroke-width="1.3" stroke-dasharray="4 3"/>
+        </g>
+        <path d="M50 104 Q160 146 270 104" fill="none" stroke="#a82a70" stroke-width="8" stroke-linecap="round"/>
+        <path d="M54 105 Q160 145 266 105" fill="none" stroke="url(#metal)" stroke-width="4" stroke-dasharray="1.8 1.4"/>
+        <g transform="translate(84 118) rotate(24)"><rect x="-4" y="-4" width="11" height="8" rx="2.5" fill="url(#metal)" stroke="#6b7380" stroke-width=".8"/><path d="M5 0 Q12 1 13 9" fill="none" stroke="#a82a70" stroke-width="5" stroke-linecap="round"/><path d="M5 0 Q12 1 13 9" fill="none" stroke="#ff86c8" stroke-width="3" stroke-linecap="round"/></g>
+        <g fill="none" stroke="#6b7380" stroke-width="5.5"><circle cx="60" cy="106" r="8"/><circle cx="260" cy="106" r="8"/></g>
+        <g fill="none" stroke="url(#metal)" stroke-width="4"><circle cx="60" cy="106" r="8"/><circle cx="260" cy="106" r="8"/></g>
+        <rect x="82" y="153" width="160" height="66" rx="12" fill="#5a0838" opacity=".28" filter="url(#blur)"/>
+        <rect x="80" y="148" width="160" height="66" rx="12" fill="var(--card)"/>
+        <rect x="84" y="152" width="152" height="58" rx="9" fill="none" stroke="#ff86c8" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <g id="stars" aria-hidden="true"></g><g id="flies" aria-hidden="true"></g>
+        <text id="left" x="160" y="182" text-anchor="middle" fill="var(--ink)" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="32"></text>
+        <text id="leftlab" x="160" y="203" text-anchor="middle" fill="var(--soft)" font-family="Figtree, sans-serif" font-weight="600" font-size="15"></text>
+      </svg>
+      </template>
+    </div>
+    <div id="tube" aria-hidden="true"><i id="level"></i></div>
+    </div>
+    <p class="sr" id="nudge"></p>
+    <div id="charms"></div>
+    <div id="recap"></div>
+    <div class="btns" id="quick"></div>
+    <div id="nextout"></div>
+    <div id="holdwrap" hidden><h2>Waiting</h2><div class="card" id="holds"></div></div>
+    <h2>This week</h2>
+    <div class="card" id="weeklog"></div>
+  </section>
+
+  <section class="view" id="v-wait" hidden>
+    <h1>Wish list</h1>
+    <p class="soft" id="wishline"></p>
+    <dialog id="wishdlg" aria-labelledby="wisht">
+    <div class="top"><h2 id="wisht" style="margin:0">New wish</h2><button type="button" class="x" id="wishclose" aria-label="Close">×</button></div>
+    <form class="inline" id="wantform">
+      <input type="text" id="wname" aria-label="What do you want?" placeholder="What do you want?" maxlength="80">
+      <input class="amt" id="wprice" aria-label="Price" placeholder="$" inputmode="decimal" autocomplete="off">
+      <input type="text" id="wnote" aria-label="Note" placeholder="Note, like birthday or first paycheck" maxlength="80" style="grid-column:1/-1">
+      <div class="pick"><img id="wprev" alt="" hidden><button type="button" class="plain" id="wphoto">Add a photo</button></div>
+      <input type="text" id="wlink" aria-label="Link" placeholder="Link (optional)" inputmode="url" autocapitalize="off" autocomplete="off" style="grid-column:1/-1">
+      <button class="primary">Add to wish list</button>
+    </form>
+    </dialog>
+    <input type="file" id="file" accept="image/*" hidden aria-label="Choose a photo">
+    <div id="wishes"></div>
+    <h2>Waiting 48 hours</h2>
+    <div class="card" id="cart"></div>
+    <div class="saved"><p class="num" id="savedamt"></p><p>kept by letting things go</p></div>
+  </section>
+
+  <section class="view" id="v-trip" hidden>
+    <h1>Trips</h1>
+    <div class="seg" role="group" aria-label="Which trips"><button type="button" data-k="go">Going</button><button type="button" data-k="dream">Dreaming</button></div>
+    <div id="trips"></div>
+    <button class="primary" id="newtrip"></button>
+    <dialog id="tripdlg" aria-labelledby="tript">
+      <div class="top"><h2 id="tript" style="margin:0"></h2><button type="button" class="x" id="tripclose" aria-label="Close">×</button></div>
+      <form id="tripform" novalidate style="margin-top:12px">
+        <input type="text" id="tname" aria-label="Where to?" placeholder="Where to?" maxlength="50" style="margin-bottom:8px">
+        <select id="tkind" aria-label="Kind of trip" style="margin-bottom:8px"><option value="go">I'm going</option><option value="dream">Dream trip</option></select>
+        <div class="two"><label class="full" style="grid-column:auto">Leave<input type="date" id="ta"></label><label class="full" style="grid-column:auto">Return<input type="date" id="tb"></label></div>
+        <h2 style="margin:16px 0 8px">What it costs</h2><div id="tcosts"></div>
+        <h2 style="margin:16px 0 8px">Where it's coming from</h2><div id="tfrom"></div>
+        <div class="total"><span id="tgaplab"></span><span class="num" id="tgap"></span></div>
+        <button class="primary">Save trip</button>
+      </form>
+    </dialog>
+  </section>
+
+  <section class="view" id="v-back" hidden>
+    <h1>Backsies</h1>
+    <p class="soft">Returns to make and refunds on the way.</p>
+    <div class="saved split"><div><p class="num" id="backamt"></p><p>pending</p></div><div><p class="num" id="gotamt"></p><p>received</p></div></div>
+    <button class="primary" id="newback">Add a backsie</button>
+    <h2>To return</h2>
+    <div class="card" id="b-todo"></div>
+    <h2>Waiting on the refund</h2>
+    <div class="card" id="b-sent"></div>
+    <h2>Money's back</h2>
+    <div class="card" id="b-back"></div>
+    <dialog id="backdlg" aria-labelledby="backt">
+      <div class="top"><h2 id="backt" style="margin:0">New backsie</h2><button type="button" class="x" id="backclose" aria-label="Close">×</button></div>
+      <form class="inline" id="backform" novalidate>
+        <input type="text" id="bname" aria-label="What's going back?" placeholder="What's going back?" maxlength="60">
+        <input class="amt" id="bamt" aria-label="Refund amount" placeholder="$" inputmode="decimal" autocomplete="off">
+        <input type="text" id="bstore" aria-label="Store" placeholder="Store, like Amazon" maxlength="40" style="grid-column:1/-1">
+        <label class="full" for="bdue">Return by (optional)</label>
+        <input type="date" id="bdue" style="grid-column:1/-1">
+        <label class="full tick"><input type="checkbox" class="check" id="bsent"> I already sent it back</label>
+        <button class="primary">Add it</button>
+      </form>
+    </dialog>
+  </section>
+
+  <section class="view" id="v-out" hidden>
+    <h1>Outings</h1>
+    <p class="soft">See what a night really costs before you say yes.</p>
+    <button class="primary" id="newout" style="margin:14px 0">Plan an outing</button>
+    <div id="outs"></div>
+  </section>
+
+  <section class="view" id="v-month" hidden>
+    <h1 id="monthname"></h1>
+    <p class="soft" id="monthline"></p>
+    <div id="monthseg" role="group" aria-label="Month sections"><button type="button" data-t="spend">Spending</button><button type="button" data-t="bills">Bills</button><button type="button" data-t="back">Backsies</button><button type="button" data-t="hist">History</button></div>
+    <div data-m="spend"><div class="card" id="cats"></div></div>
+    <div data-m="hist" hidden><div id="hist"></div></div>
+    <div data-m="bills" hidden>
+    <div class="card" id="bills"></div>
+    <h2>One-time payments</h2>
+    <div class="card" id="once"></div>
+    <details class="hist addpay"><summary><span class="grow">Add a payment</span></summary>
+    <form class="inline" id="onceform">
+      <input type="text" id="oname" aria-label="Payment name" placeholder="Add a payment" maxlength="60" required>
+      <input class="amt" id="oamt" aria-label="Payment amount" placeholder="$" inputmode="decimal" autocomplete="off" required>
+      <button class="primary">Add payment</button>
+    </form></details>
+    </div>
+  </section>
+
+  <section class="view" id="v-setup" hidden>
+    <h1>Limits</h1>
+    <p class="soft">Change these any time. They start from your budget sheet.</p>
+    <h2>Spending limits</h2>
+    <div class="card" id="limits"></div>
+    <h2>Monthly bills</h2>
+    <div class="card" id="billedit"></div>
+    <h2>Quiz before logging</h2>
+    <select id="quizset" aria-label="Quiz before logging"><option value="both">French and fancy English</option><option value="fr">French only</option><option value="en">Fancy English only</option><option value="off">Off</option></select>
+    <h2>Your bag</h2>
+    <p class="soft">Carry any bag you like. The gold in its clasp drains to red as you spend.</p>
+    <div class="btns"><button class="plain" type="button" id="bagon">Use a photo</button><button class="plain" type="button" id="bagoff" hidden>Remove photo</button></div>
+    <label class="full" id="bagzoom" hidden style="display:block;margin-top:12px">Zoom<input type="range" id="zoom" min="1" max="3" step="0.05" style="width:100%;min-height:44px;accent-color:var(--cherry)"></label>
+    <h2>Your closet</h2>
+    <p class="soft" id="closetline"></p>
+    <div id="closet"></div>
+    <h2>Your words</h2>
+    <div class="card" id="words"></div>
+    <h2>Back up</h2>
+    <p class="soft">Entries live only on this phone. Copy a backup now and then and paste it into Notes. Photos aren't included.</p>
+    <textarea id="backup" aria-label="Backup text" placeholder="Paste a backup here to restore it" style="margin-top:10px"></textarea>
+    <div class="btns">
+      <button class="plain" id="mkbackup">Copy backup</button>
+      <button class="plain" id="restore">Restore this backup</button>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Main"><div>
+  <button data-v="today">Today</button>
+  <button data-v="month">Month</button>
+  <button data-v="plans">Plans</button>
+  <button data-v="wait">Wishes</button>
+</div></nav>
+
+<div id="toast" role="status" hidden><span></span><button type="button" aria-label="Undo">&#8617;&#65038;</button></div>
+
+<dialog id="add" aria-labelledby="addt">
+  <form id="addform">
+    <div class="top"><h2 id="addt" style="margin:0">Log spending</h2><button type="button" class="x" id="close" aria-label="Close">×</button></div>
+    <div class="big"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off" aria-label="Amount" placeholder="0" required></div>
+    <div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
+    <div class="two">
+      <input type="text" id="note" aria-label="Note" placeholder="Note (optional)" maxlength="60">
+      <input type="date" id="date" aria-label="Date" required>
+    </div>
+    <div id="tip" aria-live="polite"><span id="verdict"></span><p id="tipleft"></p><p id="tipwhy"></p><p id="tipall" class="soft"></p></div>
+    <button class="primary">Log it now</button>
+    <div id="holdrow"><button type="button" class="plain" id="hold">Wait on it for</button>
+      <select id="holdfor" aria-label="How long to wait"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="1440">24 hours</option><option value="2880">48 hours</option></select></div>
+  </form>
+</dialog>
+
+<dialog id="editdlg" aria-labelledby="editt">
+  <div class="top"><h2 id="editt" style="margin:0">Edit spending</h2><button type="button" class="x" id="editclose" aria-label="Close">×</button></div>
+  <form class="inline" id="editform" novalidate>
+    <label class="full" for="ename">Name</label>
+    <input type="text" id="ename" maxlength="60" style="grid-column:1/-1">
+    <label class="full" for="ecat">Category</label>
+    <select id="ecat" style="grid-column:1/-1"></select>
+    <label class="full" for="eamt">Price</label>
+    <input class="amt" id="eamt" inputmode="decimal" autocomplete="off" style="grid-column:1/-1">
+    <label class="full" for="edate">Date</label>
+    <input type="date" id="edate" style="grid-column:1/-1">
+    <button class="primary" style="margin-top:6px">Save changes</button>
+  </form>
+</dialog>
+
+<dialog id="quizdlg" aria-labelledby="quizt">
+  <div class="top"><h2 id="quizt" style="margin:0">Pop quiz first</h2><button type="button" class="x" id="quizclose" aria-label="Close">×</button></div>
+  <p class="soft" id="quizkind"></p>
+  <p id="quizword"></p>
+  <div id="quizopts"></div>
+  <p id="quizmsg" aria-live="polite"></p>
+  <button type="button" class="tiny mid" id="quizskip">I already paid, just log it</button>
+</dialog>
+
+<dialog id="bildlg" aria-labelledby="bilt">
+  <div class="top"><h2 id="bilt" style="margin:0">Edit payment</h2><button type="button" class="x" id="bilclose" aria-label="Close">×</button></div>
+  <form class="inline" id="bilform" novalidate>
+    <label class="full" for="bilname">Name</label>
+    <input type="text" id="bilname" maxlength="60" style="grid-column:1/-1">
+    <label class="full" for="bilamt">Amount</label>
+    <input class="amt" id="bilamt" inputmode="decimal" autocomplete="off" style="grid-column:1/-1">
+    <label class="full" id="bilscope">Change it for<select id="bilwhen" style="margin-top:4px"><option value="month">Just this month</option><option value="always">Every month</option></select></label>
+    <label class="full" id="bildue">Pay by<input type="date" id="bildate" style="margin-top:4px"></label>
+    <button class="primary" style="margin-top:6px">Save changes</button>
+  </form>
+</dialog>
+
+<dialog id="plandlg" aria-labelledby="plant">
+  <div class="top"><h2 id="plant" style="margin:0">Gameplan</h2><button type="button" class="x" id="planclose" aria-label="Close">×</button></div>
+  <p class="soft" id="planname"></p>
+  <div id="planbody"></div>
+</dialog>
+
+<dialog id="outdlg" aria-labelledby="outt">
+  <form id="outform" novalidate>
+    <div class="top"><h2 id="outt" style="margin:0"></h2><button type="button" class="x" id="outclose" aria-label="Close">×</button></div>
+    <p class="soft" id="outhelp" style="margin-bottom:12px"></p>
+    <div class="two">
+      <input type="text" id="outname" aria-label="Event" placeholder="What's the event?" maxlength="60">
+      <input type="date" id="outdate" aria-label="Event date">
+    </div>
+    <div id="outlines"></div>
+    <div class="total"><span>Total</span><span class="num" id="outtotal"></span></div>
+    <button class="primary" id="outsave"></button>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var KEY="purse-v1", $=function(id){return document.getElementById(id)};
+var CATS=[
+  {id:"rides",n:"Rides",i:"🚕",g:"week"},
+  {id:"delivery",n:"DoorDash",i:"🥡",g:"week"},
+  {id:"amazon",n:"Amazon",i:"📦",g:"week"},
+  {id:"groceries",n:"Groceries",i:"🥬",g:"groceries"},
+  {id:"eating",n:"Eating out",i:"☕",g:"eating"},
+  {id:"care",n:"Personal care",i:"💅",g:"care"},
+  {id:"health",n:"Health",i:"💊",g:"health"},
+  {id:"safe",n:"Safe ride home",i:"🌙",g:"cushion"},
+  {id:"other",n:"Everything else",i:"✨",g:"cushion"}
+];
+var GROUPS=[
+  {id:"groceries",n:"Groceries"},{id:"eating",n:"Eating out and coffee"},
+  {id:"care",n:"Personal care"},{id:"health",n:"Health"},
+  {id:"cushion",n:"Cushion, safe rides, the rest"}
+];
+function fresh(){return{v:1,
+  limits:{week:60,groceries:150,eating:80,care:30,health:40,cushion:70},
+  bills:[{id:"rent",n:"Rent",a:0},{id:"electric",n:"Electric",a:0},{id:"phone",n:"Phone",a:0},{id:"subs",n:"Subscriptions",a:0}],
+  paid:{},
+  once:[],
+  log:[],
+  cart:[],
+  wishes:[{id:"kate",n:"The Kate",p:1295,note:"First paycheck"}],
+  outings:[],
+  saved:0};}
+/* Older saves have no wish list or outings, and kept the Kate in the waiting room. */
+function upgrade(d){
+  if(!Array.isArray(d.wishes)){
+    d.wishes=d.cart.filter(function(x){return x.s==="dream"}).map(function(x){return{id:x.id,n:x.n,p:x.p,note:"First paycheck"}});
+    d.cart=d.cart.filter(function(x){return x.s!=="dream"});}
+  if(!Array.isArray(d.outings))d.outings=[];
+  if(typeof d.limits.wish!=="number")d.limits.wish=0;
+  return d;}
+var PARTS=[
+  {id:"there",n:"Getting there",c:"rides"},
+  {id:"home",n:"Safe ride home",c:"safe"},
+  {id:"ticket",n:"Tickets or cover",c:"other"},
+  {id:"outfit",n:"Outfit, hair, nails",c:"other"},
+  {id:"gift",n:"Gift",c:"other"},
+  {id:"food",n:"Food",c:"eating"},
+  {id:"drinks",n:"Drinks",c:"eating"},
+  {id:"extra",n:"Anything else",c:"other"}
+];
+function valid(d){return d&&d.v===1&&d.limits&&Array.isArray(d.log)&&Array.isArray(d.cart)&&Array.isArray(d.bills)&&Array.isArray(d.once)&&d.paid;}
+var S=fresh();
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(valid(p))S=upgrade(p);}}catch(e){$("warn").hidden=false;}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));$("warn").hidden=true;return true;}catch(e){$("warn").hidden=false;return false;}}
+
+/* Photos are shrunk before saving so the phone doesn't run out of room. */
+var onPhoto=null;
+/* Lift a bag off a plain backdrop: flood in from the photo's edges through smooth, backdrop-colored pixels, then trim.
+   S.cut is 1 when it worked and 2 when the photo was left as it was. */
+var cutting=false;
+function cutBag(){if(cutting||!S.ph)return;cutting=true;var src=S.ph,im=new Image();
+  im.onerror=function(){cutting=false;S.cut=2};
+  im.onload=function(){var out="";try{out=lift(im)}catch(e){}
+    cutting=false;if(S.ph!==src)return;
+    if(out){S.ph=out;S.cut=1;delete S.pz;if(!save()){S.ph=lift(im,560);if(!save()){S.ph=src;S.cut=2;save();toast("No room to save the cut-out")}}}
+    else{S.cut=2;save();toast("Couldn't find the bag's edges. Try a plain background.")}
+    rToday()};im.src=src;}
+function lift(im,cap){cap=cap||1000;var k=Math.min(1,1600/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement("canvas");c.width=w;c.height=h;
+  var g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0,w,h);var D=g.getImageData(0,0,w,h),d=D.data,N=w*h,bg=new Uint8Array(N),st=new Int32Array(N),n=0,x,y,i;
+  /* Backdrop colors, sampled along all four edges. */
+  var pal=[];for(i=0;i<16;i++){[[i*w/16|0,1],[i*w/16|0,h-2],[1,i*h/16|0],[w-2,i*h/16|0]].forEach(function(p){var q=(p[1]*w+p[0])*4;pal.push([d[q],d[q+1],d[q+2]])})}
+  var near=function(j){var a=d[j*4],b=d[j*4+1],e=d[j*4+2];for(var q=0;q<pal.length;q++)if(Math.abs(a-pal[q][0])+Math.abs(b-pal[q][1])+Math.abs(e-pal[q][2])<66)return true;return false};
+  var push=function(j){if(!bg[j]&&near(j)){bg[j]=1;st[n++]=j}};
+  for(x=0;x<w;x++){push(x);push(N-1-x)}for(y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+  var step=function(a,b){if(bg[b])return;var p=a*4,q=b*4;if(Math.abs(d[p]-d[q])+Math.abs(d[p+1]-d[q+1])+Math.abs(d[p+2]-d[q+2])<26)push(b)};
+  while(n){i=st[--n];x=i%w;if(x>0)step(i,i-1);if(x<w-1)step(i,i+1);if(i>=w)step(i,i-w);if(i<N-w)step(i,i+w)}
+  var rows=new Int32Array(h),cols=new Int32Array(w),fg=0;for(i=0;i<N;i++)if(!bg[i]){rows[i/w|0]++;cols[i%w]++;fg++}
+  var span=function(a,min){var s=0,e=a.length-1;while(s<e&&a[s]<min)s++;while(e>s&&a[e]<min)e--;return[s,e]};
+  var ry=span(rows,Math.max(4,w*.06)),rx=span(cols,Math.max(4,h*.04)),bw=rx[1]-rx[0]+1,bh=ry[1]-ry[0]+1;
+  if(fg<N*.04||bw<40||bh<40||(bw>w*.97&&bh>h*.97))return"";
+  /* A solid shape, like a clutch, gets its inside filled back in so pale beads aren't lost. */
+  if(fg/(bw*bh)>.6){for(y=ry[0];y<=ry[1];y++){var L=-1,R=-1;for(x=rx[0];x<=rx[1]-2;x++)if(!bg[y*w+x]&&!bg[y*w+x+1]&&!bg[y*w+x+2]){if(L<0)L=x;R=x+2}
+    if(L>=0)for(x=L;x<=R;x++)bg[y*w+x]=0}}
+  for(i=0;i<N;i++){x=i%w;y=i/w|0;if(bg[i]||x<rx[0]||x>rx[1]||y<ry[0]||y>ry[1])d[i*4+3]=0;
+    else if((x&&bg[i-1])||(x<w-1&&bg[i+1])||(y&&bg[i-w])||(y<h-1&&bg[i+w]))d[i*4+3]=150}
+  g.putImageData(D,0,0);var o=document.createElement("canvas");var f=Math.min(1,cap/bw),ow=Math.round(bw*f),oh=Math.round(bh*f);o.width=ow;o.height=oh;var og=o.getContext("2d");og.imageSmoothingQuality="high";og.drawImage(c,rx[0],ry[0],bw,bh,0,0,ow,oh);
+  /* A light sharpen, so the beading stays crisp at full width. */
+  var I=og.getImageData(0,0,ow,oh),s=new Uint8ClampedArray(I.data),z=I.data,W=ow*4;
+  for(y=1;y<oh-1;y++)for(x=1;x<ow-1;x++){i=(y*ow+x)*4;if(s[i+3]<250||s[i-1]<250||s[i+7]<250||s[i-W+3]<250||s[i+W+3]<250)continue;
+    for(var q=0;q<3;q++)z[i+q]=s[i+q]*2.2-(s[i+q-4]+s[i+q+4]+s[i+q-W]+s[i+q+W])*.3}
+  og.putImageData(I,0,0);
+  return o.toDataURL("image/png");}
+var photoMax=480;
+function pickPhoto(fn,max){onPhoto=fn;photoMax=max||480;$("file").value="";$("file").click()}
+$("file").addEventListener("change",function(){var f=this.files&&this.files[0],fn=onPhoto;if(!f||!fn)return;
+  var bad=function(){toast("That photo wouldn't open. Try a screenshot of it.")},r=new FileReader();
+  r.onerror=bad;r.onload=function(){var im=new Image();im.onerror=bad;im.onload=function(){
+    var k=Math.min(1,photoMax/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    var g=c.getContext("2d");g.fillStyle="#ffffff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    try{fn(c.toDataURL("image/jpeg",photoMax>480?.92:.75))}catch(e){bad()}};im.src=r.result};
+  r.readAsDataURL(f);});
+/* Shops usually put the product's name in the link itself, so read it from there. */
+function nameFrom(u){try{var x=new URL(u),best="";
+    x.pathname.split("/").forEach(function(s){try{s=decodeURIComponent(s)}catch(e){}
+      s=s.replace(/\.(html?|php|aspx?)$/i,"").replace(/[-_+]+/g," ").trim();
+      s=s.replace(/(\s+[a-z]*\d{5,}[a-z\d]*)+$/i,"").trim();
+      if(/[a-z]{3}/i.test(s)&&s.split(" ").length>best.split(" ").length)best=s;});
+    if(!best||best.indexOf(" ")<0)return x.hostname.replace(/^www\./,"");
+    return best.replace(/\b[a-z]/g,function(c){return c.toUpperCase()}).slice(0,80);
+  }catch(e){return""}}
+function link(s){s=String(s||"").trim();return/^https?:\/\/\S+$/i.test(s)?s:""}
+
+function el(t,o){var n=document.createElement(t);o=o||{};
+  Object.keys(o).forEach(function(k){
+    if(k==="text")n.textContent=o[k];else if(k==="on")Object.keys(o.on).forEach(function(e){n.addEventListener(e,o.on[e])});
+    else if(k==="cls")n.className=o[k];else if(k in n&&k!=="style"&&k!=="list")n[k]=o[k];else n.setAttribute(k,o[k]);});
+  for(var i=2;i<arguments.length;i++)if(arguments[i])n.append(arguments[i]);
+  return n;}
+function pad(n){return String(n).padStart(2,"0")}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function fromIso(s){var a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])}
+function money(n){var r=Math.round(n*100)/100;return"$"+Math.abs(r).toLocaleString("en-US",{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2})}
+function num(s){var n=parseFloat(String(s).replace(/[$,\s]/g,""));return isFinite(n)&&n>0?Math.round(n*100)/100:null}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function cat(id){return CATS.find(function(c){return c.id===id})||CATS[CATS.length-1]}
+function week(){var n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),n.getDate());a.setDate(a.getDate()-(a.getDay()+6)%7);
+  var b=new Date(a);b.setDate(b.getDate()+6);return{a:iso(a),b:iso(b),left:7-(n.getDay()+6)%7}}
+function sum(l){return l.reduce(function(t,e){return t+e.a},0)}
+function day(s){return fromIso(s).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}
+
+var undo=null,timer;
+/* Deleted things leave a faint row with a curved arrow in their own list, until you switch tabs. */
+var ghosts=[],lastX=null;
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button.x[aria-label]"),m=b&&/^(?:Delete|Remove) (.+)$/.exec(b.getAttribute("aria-label"));
+  var box=m&&b.closest("#weeklog,#once,#wishes,#cart,#outs,#trips,#b-todo,#b-sent,#b-back");lastX=box?{list:box.id,name:m[1]}:null},true);
+function drawGhosts(){document.querySelectorAll(".ghost").forEach(function(n){n.remove()});
+  ghosts.forEach(function(g){$(g.list).append(el("div",{cls:"row ghost"},el("span",{cls:"grow",text:g.name}),
+    el("button",{cls:"x",type:"button",text:"\u21A9\uFE0E","aria-label":"Bring back "+g.name,on:{click:function(){
+      ghosts.splice(ghosts.indexOf(g),1);g.fn();save();render()}}})))})}
+function toast(msg,fn){
+  if(fn&&lastX&&(msg==="Deleted"||msg==="Removed")){var gh={list:lastX.list,name:lastX.name,fn:fn};ghosts.push(gh);lastX=null;drawGhosts();
+    setTimeout(function(){var i=ghosts.indexOf(gh);if(i>-1){ghosts.splice(i,1);drawGhosts()}},6000);return}
+  undo=fn||null;(document.querySelector("dialog[open]")||document.body).append($("toast"));$("toast").firstElementChild.textContent=msg;$("toast").lastElementChild.hidden=!fn;$("toast").hidden=false;
+  clearTimeout(timer);timer=setTimeout(function(){$("toast").hidden=true},2500)}
+$("toast").lastElementChild.addEventListener("click",function(){if(undo)undo();undo=null;$("toast").hidden=true;save();render()});
+
+function logRow(e){var c=cat(e.c);
+  return el("div",{cls:"row"},el("span",{text:c.i,"aria-hidden":"true"}),
+    el("div",{cls:"grow"},el("span",{text:e.n||c.n}),el("small",{text:(e.n?c.n+", ":"")+day(e.d)})),
+    el("span",{cls:"num",text:money(e.a)}),
+    el("button",{cls:"x pen",type:"button",text:"\u270E\uFE0E","aria-label":"Edit "+(e.n||c.n)+" "+money(e.a),"aria-haspopup":"dialog",on:{click:function(){openEdit(e)}}}),
+    el("button",{cls:"x",type:"button",text:"×","aria-label":"Delete "+(e.n||c.n)+" "+money(e.a),on:{click:function(){
+      var i=S.log.indexOf(e);S.log.splice(i,1);save();render();toast("Deleted",function(){S.log.splice(i,0,e)})}}}));}
+
+function nudge(left,lim,d){
+  if(left<0)return"You're "+money(left)+" over. It happens. Monday is a fresh purse.";
+  if(left<1)return"The purse is empty. Metro, leftovers, and Monday have you covered.";
+  var per=left/d,p=lim?left/lim:0;
+  if(d===1)return"Last day of the week. Whatever's left is a win.";
+  if(p>.95)return"Full purse. That's about "+money(Math.floor(per))+" a day.";
+  if(per>=lim/7)return"Ahead of pace. About "+money(Math.floor(per))+" a day through Sunday.";
+  return"Go easy: about "+money(Math.floor(per))+" a day through Sunday.";}
+
+function rToday(){var w=week(),lim=S.limits.week;
+  var L=S.log.filter(function(e){return e.d>=w.a&&e.d<=w.b});
+  var left=lim-sum(L.filter(function(e){return cat(e.c).g==="week"}));
+  $("weekline").textContent="Rides, DoorDash, and Amazon through "+day(w.b);
+  /* The clasp is small, so longer amounts are engraved a little finer. A minus means over. */
+  $("left").textContent=(left<0?"\u2212":"")+money(left);$("left").setAttribute("font-size",[27,27,27,27,24,20,17,15][Math.min(7,$("left").textContent.length)]);
+  $("leftlab").textContent=left<0?"over budget":"left to spend";
+  var p=lim?Math.max(0,Math.min(1,left/lim)):0;
+  $("stars").style.display=document.querySelector(".bagwrap svg>ellipse").style.display=S.ph?"":"none";
+  $("level").style.width=(p*100).toFixed(1)+"%";
+  /* The bag stays bright. The clasp's gold drains to red enamel as the money goes. */
+  $("veil").style.display="none";$("left2").textContent=$("left").textContent;$("left2").setAttribute("font-size",$("left").getAttribute("font-size"));
+  var lv=73.3+(1-p)*32.4;$("lvlow").setAttribute("y",p?lv.toFixed(2):120);$("lvhigh").setAttribute("height",(p?lv-60:60).toFixed(2));
+  $("drawn").style.display="none";$("photo").style.display=S.ph?"inline":"none";$("bagadd").hidden=!!S.ph;
+  /* The purse is the button. The plain one only shows until there's a bag to tap. */
+  $("open").hidden=!!S.ph;
+  var bw=document.querySelector(".bagwrap");if(S.ph){bw.tabIndex=0;bw.setAttribute("role","button");bw.setAttribute("aria-label",$("left").textContent+" "+$("leftlab").textContent+". Tap to log spending")}
+  else{bw.removeAttribute("tabindex");bw.removeAttribute("role");bw.removeAttribute("aria-label")}
+  bw.onkeydown=function(e){if(S.ph&&(e.key==="Enter"||e.key===" ")){e.preventDefault();bw.click()}};$("bagzoom").hidden=!S.ph;
+  if(S.ph){$("photo").setAttribute("href",S.ph);var z=S.pz||(S.cut===1?1:1.3);$("photo").style.transform="scale("+z+")";$("zoom").value=z;
+    $("photo").setAttribute("preserveAspectRatio",S.cut===1?"xMidYMid meet":"xMidYMid slice");
+    document.querySelector(".gleam").style.display=S.cut===1?"none":"";
+    if(!S.cut)cutBag()}
+  $("bagoff").hidden=!S.ph;
+  $("nudge").textContent=nudge(left,lim,w.left);
+  var box=$("weeklog");box.replaceChildren();
+  L.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
+  if(!L.length)box.append(el("p",{cls:"empty",text:"Nothing logged yet this week."}));
+  L.forEach(function(e){box.append(logRow(e))});}
+
+/* Each wish shows its link, with a way to add, change or clear it. */
+function linkBit(x,u){var box=el("div",{cls:"lk"});
+  var edit=function(){var i=el("input",{type:"text",cls:"amt",value:x.u||"",placeholder:"Paste link",inputMode:"url",autocomplete:"off",autocapitalize:"off","aria-label":"Link for "+x.n});
+    var done=function(){var t=i.value.trim(),v=link(t);if(t&&!v){toast("Links start with https://");return}
+      x.u=v;save();render();toast(v?"Link saved":"Link removed")};
+    i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();done()}});
+    box.replaceChildren(i,el("button",{cls:"plain",type:"button",text:"Save link",on:{click:done}}));i.focus();};
+  if(u)box.append(el("a",{href:u,target:"_blank",rel:"noopener noreferrer",text:"Open link"}));
+  box.append(el("button",{cls:"tiny",type:"button",text:u?"Edit":"Add link","aria-label":(u?"Edit link for ":"Add link for ")+x.n,on:{click:edit}}));
+  return box;}
+/* Gameplans. Over BIG waits for a paycheck; smaller wishes are saved for in list order from the wish fund. */
+var BIG=300,PER_CHECK=400;
+function monthFrom(n){var d=new Date();d=new Date(d.getFullYear(),d.getMonth()+n,1);return d.toLocaleDateString("en-US",{month:"long",year:"numeric"})}
+function plan(x){
+  if(!x.p)return"Add the price and I'll make a gameplan.";
+  var left=x.p-(x.sv||0),fund=S.limits.wish||0;
+  if(left<=0)return"All saved up. Start the 48 hours when you're ready.";
+  if(x.p>BIG){var n=Math.max(1,Math.ceil(left/PER_CHECK));
+    return"Wait for your first paycheck. "+(n===1?"Then set aside "+money(Math.ceil(left))+".":"Then set aside "+money(Math.ceil(left/n))+" from each of your first "+n+" paychecks.");}
+  if(!fund){var m=left<=50?1:left<=150?2:3;
+    return"Save "+money(Math.ceil(left/m))+(m===1?" by ":" a month and it's yours in ")+monthFrom(m)+". Use Patreon or other extra money.";}
+  var before=0;for(var i=0;i<S.wishes.length&&S.wishes[i]!==x;i++){var w=S.wishes[i];if(w.p&&w.p<=BIG)before+=Math.max(0,w.p-(w.sv||0))}
+  return"At "+money(fund)+" a month, it's yours in "+monthFrom(Math.ceil((before+left)/fund))+(before?", after the wishes ahead of it.":".");}
+function sliver(x){var bar=el("i");bar.style.width=Math.min(100,(x.sv||0)/x.p*100)+"%";return el("div",{cls:"meter"},bar)}
+var planFor=null;
+function openPlan(x){planFor=x;drawPlan();$("plandlg").showModal()}
+function drawPlan(){if(!planFor)return;$("planname").textContent=planFor.n+(planFor.p?", "+money(planFor.p):"");$("planbody").replaceChildren(planBit(planFor))}
+function startWait(x){var i=S.wishes.indexOf(x),w={id:x.id,n:x.n,p:x.p,ph:x.ph,sv:x.sv||0,at:Date.now(),s:"wait"};
+  S.wishes.splice(i,1);S.cart.push(w);save();$("plandlg").close();render();
+  toast("See you in 48 hours",function(){S.cart.splice(S.cart.indexOf(w),1);S.wishes.splice(i,0,x)})}
+/* x.gp is her own wording. Without it, the suggestion shows and keeps updating. */
+function planText(x){var box=el("div");
+  var edit=function(){var t=el("textarea",{value:x.gp||plan(x),maxLength:400,"aria-label":"Gameplan for "+x.n});
+    var set=function(v,msg){x.gp=v;save();render();drawPlan();toast(msg)};
+    var b=el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Save plan",on:{click:function(){
+      var v=t.value.trim();set(v===plan(x)?"":v,v?"Plan saved":"Back to the suggestion")}}}),
+      el("button",{cls:"plain",type:"button",text:"Cancel",on:{click:drawPlan}}));
+    if(x.gp)b.append(el("button",{cls:"plain",type:"button",text:"Use the suggestion",on:{click:function(){set("","Back to the suggestion")}}}));
+    b.style.marginBottom="14px";box.replaceChildren(t,b);t.focus();};
+  box.append(el("p",{cls:"say",text:x.gp||plan(x)}),
+    el("button",{cls:"tiny",type:"button",text:"Edit plan",on:{click:edit}}));
+  return box;}
+function planBit(x){var box=el("div",{cls:"plan"},planText(x));
+  if(!x.p)return box;
+  box.append(sliver(x));
+  var foot=el("div",{cls:"lk"},el("span",{text:money(x.sv||0)+" saved"}));
+  var edit=function(){var i=el("input",{cls:"amt",value:x.sv?String(x.sv):"",placeholder:"Total saved",inputMode:"decimal",autocomplete:"off","aria-label":"Total saved for "+x.n});
+    var done=function(){var t=i.value.trim(),v=/^\$?0*(\.0*)?$/.test(t)?0:num(t);if(v===null){i.setCustomValidity("Enter a number, like 40");i.reportValidity();return}
+      x.sv=v;save();render();drawPlan();toast(v>=x.p?"You did it. Fully saved!":money(v)+" saved for "+x.n)};
+    i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();done()}});
+    i.addEventListener("input",function(){i.setCustomValidity("")});
+    foot.replaceChildren(i,el("button",{cls:"plain",type:"button",text:"Save amount",on:{click:done}}));i.focus();};
+  foot.append(el("button",{cls:"tiny",type:"button",text:"Update","aria-label":"Update savings for "+x.n,on:{click:edit}}));
+  box.append(foot);
+  box.append(el("button",{cls:"primary",type:"button",text:"Start 48 hours",on:{click:function(){startWait(x)}}}));
+  if(S.wishes[0]!==x)box.append(el("button",{cls:"tiny mid",type:"button",text:"Make this #1","aria-label":"Make "+x.n+" your first wish",on:{click:function(){
+    var i=S.wishes.indexOf(x);S.wishes.splice(i,1);S.wishes.unshift(x);save();$("plandlg").close();render();toast(x.n+" is #1 now",function(){S.wishes.splice(S.wishes.indexOf(x),1);S.wishes.splice(i,0,x)})}}}));
+  return box;}
+function rWait(){$("savedamt").textContent=money(S.saved||0);
+  var box=$("cart");box.replaceChildren();var now=Date.now();
+  var wl=$("wishes");wl.replaceChildren();
+  $("wishline").textContent=S.wishes.length?money(S.wishes.reduce(function(t,x){return t+(x.p||0)},0))+" of things you'd love, none of it spent":"Dream freely. Adding something here costs nothing.";
+  S.wishes.forEach(function(x){var u=link(x.u);wl.append(el("article",{cls:"wish"},
+    el("button",{cls:"pic",type:"button","aria-label":(x.ph?"Change photo of ":"Add photo of ")+x.n,on:{click:function(){pickPhoto(function(d){
+      var old=x.ph;x.ph=d;if(!save()){x.ph=old;save();toast("No room for that photo. Remove one first.")}render()})}}},
+      x.ph?wishPic(x):el("span",{text:"Add photo"})),
+    el("div",{cls:"body"},x.p?el("span",{cls:"num",text:money(x.p)}):el("input",{cls:"amt",placeholder:"$ price",inputMode:"decimal",autocomplete:"off","aria-label":"Price of "+x.n,on:{change:function(){
+      var v=num(this.value);if(v===null){this.value="";toast("Enter a price, like 695");return}x.p=v;save();render()}}}),el("b",{text:x.n}),x.note?el("small",{cls:"soft",text:x.note}):null,
+      linkBit(x,u),
+      x.p&&x.sv?sliver(x):null,
+      el("button",{cls:"plain",type:"button",text:"Gameplan","aria-label":"Gameplan for "+x.n,"aria-haspopup":"dialog",on:{click:function(){openPlan(x)}}})),
+    el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+x.n,on:{click:function(){
+      var i=S.wishes.indexOf(x);S.wishes.splice(i,1);save();render();toast("Removed",function(){S.wishes.splice(i,0,x)})}}})))});
+  wl.append(el("button",{cls:"plus",type:"button","aria-label":"Add a new wish","aria-haspopup":"dialog",on:{click:function(){$("wishdlg").showModal();$("wname").focus()}}},
+    el("b",{text:"+","aria-hidden":"true"}),el("span",{text:"New wish"})));
+  if(!S.cart.some(function(x){return!x.q}))box.append(el("p",{cls:"empty",text:"Nothing waiting. Ready to buy a wish? Start its 48 hours first."}));
+  /* q marks a wait started from Log spending: those show on Today, wishes show here. */
+  $("holds").replaceChildren();$("holdwrap").hidden=!S.cart.some(function(x){return x.q});
+  S.cart.forEach(function(it){var ready=readyAt(it),dream=it.s==="dream",ok=!dream&&now>=ready;
+    var box=it.q?$("holds"):$("cart");
+    var when=dream?"For your first paycheck":ok?"Time's up. Still want it?":"Ready "+new Date(ready).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"});
+    var g=el("div",{cls:"grow"},el("span",{text:it.n}),!dream&&!ok?el("div",{cls:"clock","data-ready":String(ready),text:clock(ready-now)}):null,el("small",{text:when}));
+    var b=el("div",{cls:"btns"});
+    if(!dream)b.append(el("button",{cls:"plain",type:"button",text:ok?"Buy it":"Skip the wait",on:{click:function(){
+      if((it.sv||0)>=it.p){var i=S.cart.indexOf(it);S.cart.splice(i,1);save();render();toast("Bought with money you saved. Enjoy it!",function(){S.cart.splice(i,0,it)});return}
+      openAdd({c:it.c,a:Math.round((it.p-(it.sv||0))*100)/100,n:it.n,cart:it.id})}}}));
+    if(!dream)b.append(el("button",{cls:"plain",type:"button",text:"Let it go",on:{click:function(){
+      var i=S.cart.indexOf(it);S.cart.splice(i,1);S.saved=(S.saved||0)+it.p;(S.kept=S.kept||[]).push({id:it.id,a:it.p,d:iso(new Date())});save();render();
+      toast("Kept "+money(it.p),function(){S.cart.splice(i,0,it);S.saved-=it.p;S.kept=S.kept.filter(function(k){return k.id!==it.id})})}}}));
+    if(b.childNodes.length)g.append(b);
+    box.append(el("div",{cls:"row"},it.ph?el("img",{cls:"thumb",src:it.ph,alt:""}):null,g,el("span",{cls:"num",text:money(it.p)}),
+      dream?el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+it.n,on:{click:function(){
+        var i=S.cart.indexOf(it);S.cart.splice(i,1);save();render();toast("Removed",function(){S.cart.splice(i,0,it)})}}}):null));});}
+
+function catRow(n,spent,lim){var left=lim-spent,p=lim?Math.min(100,spent/lim*100):(spent?100:0);
+  var bar=el("i",{cls:p>=85?"low":""});bar.style.width=p+"%";
+  return el("div",{cls:"row"},el("div",{cls:"grow"},el("span",{text:n}),el("div",{cls:"meter"},bar),el("small",{text:money(spent)+" of "+money(lim)})),
+    el("span",{cls:"num",text:left<0?money(left)+" over":money(left)+" left"}));}
+function checkRow(n,a,sub,on,fn,del,ed){var c=el("input",{type:"checkbox",cls:"check",checked:on,"aria-label":n+" paid"});c.addEventListener("change",function(){fn(c.checked);save();render()});
+  return el("div",{cls:"row"+(on?" done":"")},c,el("div",{cls:"grow"},el("span",{text:n}),sub?el("small",{text:sub}):null),el("span",{cls:"num",text:money(a)}),
+    ed?el("button",{cls:"x"+(del?" pen":""),style:"font-size:19px",type:"button",text:"\u270E\uFE0E","aria-label":"Edit "+n,"aria-haspopup":"dialog",on:{click:ed}}):null,
+    del?el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+n,on:{click:del}}):null);}
+
+function rMonth(){var n=new Date(),k=iso(n).slice(0,7),L=S.log.filter(function(e){return e.d.slice(0,7)===k});
+  $("monthname").textContent=n.toLocaleDateString("en-US",{month:"long"});
+  $("monthline").textContent=money(sum(L))+" logged this month, not counting bills";
+  var c=$("cats");c.replaceChildren();
+  var by=function(g){return sum(L.filter(function(e){return cat(e.c).g===g}))};
+  c.append(catRow("Rides, DoorDash, Amazon",by("week"),Math.round(S.limits.week*52/12)));
+  GROUPS.forEach(function(g){c.append(catRow(g.n,by(g.id),S.limits[g.id]))});
+  var b=$("bills"),pd=S.paid[k]||{};b.replaceChildren();
+  S.bills.forEach(function(x){var m=billAmt(x,k);b.append(checkRow(x.n,m,m!==x.a?"Usually "+money(x.a):"",!!pd[x.id],function(v){S.paid[k]=S.paid[k]||{};S.paid[k][x.id]=v},null,function(){openBill(x,k)}))});
+  var o=$("once");o.replaceChildren();
+  if(!S.once.length)o.append(el("p",{cls:"empty",text:"Nothing coming up."}));
+  S.once.forEach(function(x){o.append(checkRow(x.n,x.a,x.due?"Pay by "+day(x.due):"",x.done,function(v){x.done=v},function(){
+    var i=S.once.indexOf(x);S.once.splice(i,1);save();render();toast("Removed",function(){S.once.splice(i,0,x)})},function(){openBill(x,null)}))});}
+
+/* Bills repeat, but an amount can be changed for one month only. One-time payments pass no month. */
+function billAmt(x,k){var o=S.over&&S.over[k];return o&&typeof o[x.id]==="number"?o[x.id]:x.a}
+var billNow=null,billMonth=null;
+function openBill(x,k){billNow=x;billMonth=k;$("bilname").value=x.n;$("bilamt").value=String(k?billAmt(x,k):x.a);$("bilamt").setCustomValidity("");
+  $("bilscope").hidden=!k;$("bilwhen").value="month";$("bildue").hidden=!!k;$("bildate").value=x.due||"";$("bildlg").showModal()}
+$("bilclose").addEventListener("click",function(){$("bildlg").close()});
+$("bildlg").addEventListener("click",function(e){if(e.target===$("bildlg"))$("bildlg").close()});
+$("bilamt").addEventListener("input",function(){this.setCustomValidity("")});
+$("bilform").addEventListener("submit",function(ev){ev.preventDefault();var x=billNow,k=billMonth,a=num($("bilamt").value),n=$("bilname").value.trim();if(!x)return;
+  if(a===null){$("bilamt").setCustomValidity("Enter an amount, like 115");$("bilamt").reportValidity();return}
+  var was={n:x.n,a:x.a,due:x.due},old=JSON.stringify(S.over||{});if(n)x.n=n;
+  if(!k){x.a=a;x.due=$("bildate").value}
+  else{S.over=S.over||{};S.over[k]=S.over[k]||{};
+    if($("bilwhen").value==="month"&&a!==x.a)S.over[k][x.id]=a;else{if($("bilwhen").value==="always")x.a=a;delete S.over[k][x.id]}}
+  save();$("bildlg").close();render();toast("Updated",function(){Object.assign(x,was);S.over=JSON.parse(old)})});
+
+function editRow(n,val,fn){var i=el("input",{cls:"amt",value:String(val),inputMode:"decimal","aria-label":n+" amount"});i.style.width="112px";
+  i.addEventListener("change",function(){var t=i.value.trim(),v=/^\$?0+(\.0*)?$/.test(t)?0:num(t);if(v===null){i.value=String(val);toast("Enter a number, like 60");return}
+    fn(v);save();render();toast(n+" set to "+money(v))});
+  return el("div",{cls:"row"},el("span",{cls:"grow",text:n}),i);}
+function rSetup(){$("quizset").value=S.quiz||"both";var l=$("limits");l.replaceChildren();
+  l.append(editRow("Rides, DoorDash, Amazon, per week",S.limits.week,function(v){S.limits.week=v}));
+  GROUPS.forEach(function(g){l.append(editRow(g.n+", per month",S.limits[g.id],function(v){S.limits[g.id]=v}))});
+  l.append(editRow("Wish fund, per month",S.limits.wish||0,function(v){S.limits.wish=v}));
+  var b=$("billedit");b.replaceChildren();
+  S.bills.forEach(function(x){b.append(editRow(x.n,x.a,function(v){x.a=v}))});}
+function parts(o){return PARTS.reduce(function(t,p){return t+(o[p.id]||0)},0)}
+/* Does the plan fit what's left? Uses the week and month the outing falls in. */
+function fits(o){var d=fromIso(o.d),a=new Date(d);a.setDate(a.getDate()-(a.getDay()+6)%7);var b=new Date(a);b.setDate(b.getDate()+6);
+  a=iso(a);b=iso(b);var mk=o.d.slice(0,7),out=[];
+  var need=function(g){return PARTS.reduce(function(t,p){return t+(cat(p.c).g===g?(o.i[p.id]||0):0)},0)};
+  [["week","Rides"],["eating","Food and drinks"],["cushion","Everything else"]].forEach(function(x){
+    var g=x[0],n=need(g);if(!n)return;
+    var used=sum(S.log.filter(function(e){return cat(e.c).g===g&&(g==="week"?e.d>=a&&e.d<=b:e.d.slice(0,7)===mk)}));
+    var left=S.limits[g]-used;if(n>left+.004)out.push(x[1]+": "+money(n-Math.max(0,left))+" more than you have left "+(g==="week"?"that week":"that month"));});
+  return out;}
+function rOut(){var box=$("outs");box.replaceChildren();
+  if(!S.outings.length){box.append(el("div",{cls:"card"},el("p",{cls:"empty",text:"No plans yet. Got a birthday, brunch, or concert coming up?"})));return}
+  S.outings.slice().sort(function(x,y){return x.done!==y.done?(x.done?1:-1):x.done?(x.d<y.d?1:-1):(x.d<y.d?-1:1)}).forEach(function(o){
+    var t=parts(o.i),c=el("article",{cls:"card outing"});
+    c.append(el("div",{cls:"top"},el("div",{cls:"grow"},el("strong",{text:o.n}),el("small",{cls:"soft",text:day(o.d)})),
+      el("span",{cls:"num",text:money(o.done?o.spent:t)}),
+      el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+o.n,on:{click:function(){
+        var i=S.outings.indexOf(o);S.outings.splice(i,1);save();render();toast("Removed",function(){S.outings.splice(i,0,o)})}}})));
+    if(o.done){var diff=t-o.spent;
+      c.append(el("p",{cls:"fit",text:"Planned "+money(t)+". "+(Math.abs(diff)<.005?"Right on the money.":diff>0?"You came in "+money(diff)+" under.":"You went "+money(diff)+" over. Good to know for next time.")}));
+    }else{
+      var u=el("ul");PARTS.forEach(function(p){if(o.i[p.id])u.append(el("li",{},el("span",{text:p.n}),el("span",{text:money(o.i[p.id])})))});
+      if(u.childNodes.length)c.append(u);
+      var f=fits(o);
+      if(!f.length)c.append(el("p",{cls:"fit",text:t?"This fits your budget.":"Add some costs to see if it fits."}));
+      f.forEach(function(m){c.append(el("p",{cls:"fit over",text:m}))});
+      c.append(el("div",{cls:"btns"},
+        el("button",{cls:"plain",type:"button",text:"Edit plan",on:{click:function(){openOut(o,false)}}}),
+        el("button",{cls:"plain",type:"button",text:"I went, log it",on:{click:function(){openOut(o,true)}}})));}
+    box.append(c);});}
+/* Trips: k is "go" or "dream". c holds costs, f holds where the money comes from, paid marks what's booked. */
+var COSTS=[{id:"travel",n:"Getting there",h:"#d6285a"},{id:"stay",n:"Place to stay",h:"#8fae3a"},{id:"spend",n:"Spending money",h:"#5b93cf"},{id:"extra",n:"Everything else",h:"#dd9a2b"}];
+var FROM=[{id:"budget",n:"Monthly budget"},{id:"patreon",n:"Patreon or extra money"},{id:"paycheck",n:"Paychecks"},{id:"savings",n:"Savings"},{id:"gift",n:"Gift or someone else"}];
+var tripKind="go",curTrip=null;
+function tot(list,o){return Math.round(list.reduce(function(t,x){return t+(o[x.id]||0)},0)*100)/100}
+function dates(t){if(!t.a)return"No dates yet";return t.b&&t.b!==t.a?day(t.a)+" to "+day(t.b):day(t.a)}
+function rTrip(){
+  if(!Array.isArray(S.trips))S.trips=[];
+  document.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.k===tripKind))});
+  $("newtrip").textContent=tripKind==="go"?"Add a trip":"Add a dream trip";
+  var box=$("trips"),now=fromIso(iso(new Date()));box.replaceChildren();
+  var L=S.trips.filter(function(t){return t.k===tripKind}).sort(function(a,b){return(a.a||"9")<(b.a||"9")?-1:1});
+  if(!L.length)box.append(el("div",{cls:"card",style:"margin-bottom:14px"},el("p",{cls:"empty",text:tripKind==="go"?"No trips booked yet.":"Where would you go if money weren't a thing?"})));
+  L.forEach(function(t){
+    var cost=tot(COSTS,t.c),have=tot(FROM,t.f),gap=Math.round((cost-have)*100)/100,paid=COSTS.reduce(function(s,x){return s+(t.paid[x.id]?t.c[x.id]||0:0)},0);
+    var days=t.a?Math.round((fromIso(t.a)-now)/864e5):null,over=days!==null&&t.b?fromIso(t.b)<now:days!==null&&days<0;
+    var card=el("article",{cls:"trip"+(t.k==="dream"?" dream":"")});
+    card.append(el("div",{cls:"top"},el("div",{cls:"grow",style:"flex:1;min-width:0"},el("strong",{text:t.n}),el("span",{cls:"soft",text:dates(t)})),
+      el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+t.n,on:{click:function(){
+        var i=S.trips.indexOf(t);S.trips.splice(i,1);save();render();toast("Removed",function(){S.trips.splice(i,0,t)})}}})));
+    var third=t.k==="dream"?[gap>0?money(gap):"$0","to go"]:days===null?["?","days away"]:over?["Done","welcome home"]:days<=0?["Now","have fun"]:[String(days),days===1?"day away":"days away"];
+    card.append(el("div",{cls:"tiles"},el("div",{},el("b",{text:money(cost)}),"total"),
+      t.k==="dream"?el("div",{},el("b",{text:money(have)}),"lined up"):el("div",{},el("b",{text:money(paid)}),"paid"),
+      el("div",{},el("b",{text:third[0]}),third[1])));
+    if(cost){var st=el("div",{cls:"stack","aria-hidden":"true"});COSTS.forEach(function(x){if(t.c[x.id]){var i=el("i");i.style.background=x.h;i.style.width=t.c[x.id]/cost*100+"%";st.append(i)}});card.append(st);}
+    COSTS.forEach(function(x){if(!t.c[x.id])return;var d=el("span",{cls:"dot"});d.style.background=x.h;
+      var row=el("div",{cls:"item"},d,el("span",{cls:"grow",text:x.n}),el("span",{cls:"num",text:money(t.c[x.id])}));
+      if(t.k==="go"){var c=el("input",{type:"checkbox",cls:"check",checked:!!t.paid[x.id],"aria-label":x.n+" paid"});
+        c.addEventListener("change",function(){t.paid[x.id]=c.checked;save();render()});row.append(c)}
+      card.append(row)});
+    card.append(el("h3",{text:"Where it's coming from"}));
+    var bar=el("i",{cls:gap>0?"low":""});bar.style.width=(cost?Math.min(100,have/cost*100):0)+"%";
+    card.append(el("div",{cls:"meter",style:"margin-top:0"},bar));
+    FROM.forEach(function(x){if(t.f[x.id])card.append(el("div",{cls:"item"},el("span",{cls:"grow",text:x.n}),el("span",{cls:"num",text:money(t.f[x.id])})))});
+    var months=days!==null&&days>0?Math.max(1,Math.floor(days/30)):0;
+    card.append(el("p",{cls:"fit"+(gap>0&&t.k==="go"?" over":""),text:!cost?"Add some costs to see the plan.":gap<=0?"Fully covered."
+      :"Still need "+money(gap)+(months>1?", about "+money(Math.ceil(gap/months))+" a month until you leave.":".")}));
+    card.append(el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Edit",on:{click:function(){openTrip(t)}}}),
+      el("button",{cls:"plain",type:"button",text:t.k==="dream"?"Make it real":"Move to dreams",on:{click:function(){
+        var was=t.k;t.k=was==="dream"?"go":"dream";tripKind=t.k;save();render();toast(t.k==="go"?"It's happening!":"Saved for later",function(){t.k=was;tripKind=was})}}})));
+    box.append(card)});}
+document.querySelectorAll(".seg button").forEach(function(b){b.addEventListener("click",function(){tripKind=b.dataset.k;ghosts=[];render()})});
+function lines(box,list,pre){list.forEach(function(x){var i=el("input",{cls:"amt",id:pre+x.id,inputMode:"decimal",autocomplete:"off",placeholder:"$0"});
+  i.addEventListener("input",function(){i.setCustomValidity("");tripGap()});$(box).append(el("div",{cls:"line"},el("label",{"for":pre+x.id,text:x.n}),i))})}
+lines("tcosts",COSTS,"tc-");lines("tfrom",FROM,"tf-");
+function readLines(list,pre){var o={},bad=null;list.forEach(function(x){var i=$(pre+x.id),s=i.value.trim(),v=num(s);if(v===null&&s&&!/^\$?0*(\.0*)?$/.test(s))bad=bad||i;if(v)o[x.id]=v});return{o:o,bad:bad}}
+function tripGap(){var g=Math.round((tot(COSTS,readLines(COSTS,"tc-").o)-tot(FROM,readLines(FROM,"tf-").o))*100)/100;
+  $("tgaplab").textContent=g>0?"Still need":g<0?"Extra":"Covered";$("tgap").textContent=money(g)}
+function openTrip(t){curTrip=t||null;$("tript").textContent=t?"Edit trip":tripKind==="go"?"New trip":"New dream trip";
+  $("tname").value=t?t.n:"";$("tname").setCustomValidity("");$("tkind").value=t?t.k:tripKind;$("ta").value=t?t.a:"";$("tb").value=t?t.b:"";
+  COSTS.forEach(function(x){$("tc-"+x.id).value=t&&t.c[x.id]||""});FROM.forEach(function(x){$("tf-"+x.id).value=t&&t.f[x.id]||""});
+  tripGap();$("tripdlg").showModal()}
+$("newtrip").addEventListener("click",function(){openTrip()});
+$("tripclose").addEventListener("click",function(){$("tripdlg").close()});
+$("tname").addEventListener("input",function(){this.setCustomValidity("")});
+$("tripform").addEventListener("submit",function(ev){ev.preventDefault();var n=$("tname").value.trim(),c=readLines(COSTS,"tc-"),f=readLines(FROM,"tf-"),bad=c.bad||f.bad;
+  if(!n){$("tname").setCustomValidity("Where to?");$("tname").reportValidity();return}
+  if(bad){bad.setCustomValidity("Enter a number, like 215");bad.reportValidity();return}
+  var t=curTrip||{id:uid(),paid:{}},a=$("ta").value,b=$("tb").value;if(a&&b&&b<a){var s=a;a=b;b=s}
+  t.n=n;t.k=$("tkind").value;t.a=a;t.b=b;t.c=c.o;t.f=f.o;if(!curTrip)S.trips.push(t);
+  tripKind=t.k;save();$("tripdlg").close();render();toast("Trip saved")});
+
+/* Backsies: s is "todo" (still here), "sent" (waiting on the refund) or "back" (money arrived). */
+function rBack(){if(!Array.isArray(S.backs))S.backs=[];
+  var open=S.backs.filter(function(x){return x.s!=="back"}),got=S.backs.filter(function(x){return x.s==="back"});
+  $("backamt").textContent=money(sum(open));
+  $("gotamt").textContent=money(sum(got));
+  var today=iso(new Date());
+  [["todo","Nothing to return."],["sent","No refunds on the way."],["back","Nothing yet. Soon!"]].forEach(function(g){
+    var box=$("b-"+g[0]);box.replaceChildren();
+    var L=S.backs.filter(function(x){return x.s===g[0]}).sort(function(a,b){return(a.due||"9")<(b.due||"9")?-1:1});
+    if(!L.length)box.append(el("p",{cls:"empty",text:g[1]}));
+    L.forEach(function(x){
+      var days=x.due?Math.round((fromIso(x.due)-fromIso(today))/864e5):null,sub=x.store||"",late=false;
+      if(g[0]==="todo"&&days!==null){late=days<=3;
+        sub+=(sub?", ":"")+(days<0?"return date passed "+day(x.due):days===0?"return it today":days===1?"return by tomorrow":"return by "+day(x.due));}
+      var move=function(to,msg){var was=x.s;x.s=to;save();render();toast(msg,function(){x.s=was})};
+      var info=el("div",{cls:"grow"},el("span",{text:x.n}),sub?el("small",{cls:late?"late":"",text:sub}):null);
+      if(g[0]==="todo")info.append(el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Sent it back",on:{click:function(){move("sent","Sent. Now we wait.")}}})));
+      /* Checking Received counts the money as back. Unchecking puts it back to waiting. */
+      var rc=el("input",{type:"checkbox",cls:"check",checked:g[0]==="back"});rc.addEventListener("change",function(){
+        if(rc.checked)move("back",money(x.a)+" received. Move it to savings!");else move("sent","Back to waiting")});
+      info.append(el("label",{cls:"tick"},rc,"Received"));
+      box.append(el("div",{cls:"row"},info,el("span",{cls:"num",text:money(x.a)}),
+        el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+x.n,on:{click:function(){
+          var i=S.backs.indexOf(x);S.backs.splice(i,1);save();render();toast("Removed",function(){S.backs.splice(i,0,x)})}}})));});});}
+function render(){rToday();rWait();rOut();rBack();rTrip();rMonth();rSetup();rExtra();drawGhosts()}
+$("newback").addEventListener("click",function(){$("backdlg").showModal();$("bname").focus()});
+$("backclose").addEventListener("click",function(){$("backdlg").close()});
+$("backdlg").addEventListener("click",function(e){if(e.target===$("backdlg"))$("backdlg").close()});
+["bname","bamt"].forEach(function(id){$(id).addEventListener("input",function(){this.setCustomValidity("")})});
+$("backform").addEventListener("submit",function(ev){ev.preventDefault();var n=$("bname").value.trim(),a=num($("bamt").value);
+  if(!n){$("bname").setCustomValidity("What's going back?");$("bname").reportValidity();return}
+  if(a===null){$("bamt").setCustomValidity("Enter the refund amount");$("bamt").reportValidity();return}
+  S.backs.push({id:uid(),n:n,a:a,store:$("bstore").value.trim(),due:$("bdue").value,s:$("bsent").checked?"sent":"todo"});
+  save();ev.target.reset();$("backdlg").close();render();toast("Added to Backsies")});
+
+PARTS.forEach(function(p){var i=el("input",{cls:"amt",id:"p-"+p.id,inputMode:"decimal",autocomplete:"off",placeholder:"$0"});
+  i.addEventListener("input",function(){i.setCustomValidity("");outTotal()});
+  $("outlines").append(el("div",{cls:"line"},el("label",{"for":"p-"+p.id,text:p.n}),i))});
+function readParts(){var r={},bad=null;PARTS.forEach(function(p){var i=$("p-"+p.id),s=i.value.trim(),v=num(s);
+  if(v===null&&s&&!/^\$?0*(\.0*)?$/.test(s))bad=bad||i;r[p.id]=v||0});return{r:r,bad:bad}}
+function outTotal(){$("outtotal").textContent=money(parts(readParts().r))}
+var curOut=null,went=false;
+function openOut(o,w){curOut=o;went=!!w;
+  $("outt").textContent=w?"How was it?":o?"Edit outing":"Plan an outing";
+  $("outhelp").textContent=w?"Change anything that came out different. These go into your spending.":"Guess high. Skip whatever doesn't apply.";
+  $("outsave").textContent=w?"Log this outing":"Save plan";
+  $("outname").value=o?o.n:"";$("outdate").value=o?o.d:iso(new Date());
+  PARTS.forEach(function(p){var i=$("p-"+p.id);i.setCustomValidity("");i.value=o&&o.i[p.id]?String(o.i[p.id]):""});
+  $("outname").setCustomValidity("");outTotal();$("outdlg").showModal();}
+$("wantform").noValidate=true;
+$("wname").addEventListener("input",function(){this.setCustomValidity("")});
+$("wlink").addEventListener("input",function(){$("wname").setCustomValidity("")});
+$("wishclose").addEventListener("click",function(){$("wishdlg").close()});
+$("wishdlg").addEventListener("click",function(e){if(e.target===$("wishdlg"))$("wishdlg").close()});
+/* Messages have to sit inside an open pop-up to be seen, and come back out when it closes. */
+document.querySelectorAll("dialog").forEach(function(d){d.addEventListener("close",function(){document.body.append($("toast"))})});
+$("planclose").addEventListener("click",function(){$("plandlg").close()});
+$("plandlg").addEventListener("click",function(e){if(e.target===$("plandlg"))$("plandlg").close()});
+$("newout").addEventListener("click",function(){openOut(null,false)});
+$("outclose").addEventListener("click",function(){$("outdlg").close()});
+$("outname").addEventListener("input",function(){this.setCustomValidity("")});
+$("outform").addEventListener("submit",function(ev){ev.preventDefault();var n=$("outname").value.trim(),x=readParts(),d=$("outdate").value||iso(new Date());
+  if(!n){$("outname").setCustomValidity("Give it a name");$("outname").reportValidity();return}
+  if(x.bad){x.bad.setCustomValidity("Enter a number, like 14.50");x.bad.reportValidity();return}
+  if(went){var o=curOut,was={n:o.n,d:o.d},added=[];
+    PARTS.forEach(function(p){if(x.r[p.id])added.push({id:uid(),a:x.r[p.id],c:p.c,n:n+": "+p.n.toLowerCase(),d:d})});
+    S.log=S.log.concat(added);o.n=n;o.d=d;o.done=true;o.spent=parts(x.r);
+    toast("Logged "+money(o.spent),function(){S.log=S.log.filter(function(e){return added.indexOf(e)<0});o.n=was.n;o.d=was.d;o.done=false;delete o.spent});
+  }else if(curOut){curOut.n=n;curOut.d=d;curOut.i=x.r;toast("Plan updated")}
+  else{S.outings.push({id:uid(),n:n,d:d,i:x.r,done:false});toast("Plan saved")}
+  save();$("outdlg").close();render();});
+
+function show(v){ghosts=[];drawGhosts();
+  /* Plans holds Outings and Trips, and Month carries Backsies underneath. */
+  if(v==="plans")v=planTab;var pl=v==="out"||v==="trip";if(pl)planTab=v;$("planseg").hidden=!pl;
+  document.querySelectorAll("#planseg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.p===planTab))});
+  document.querySelectorAll(".view").forEach(function(s){s.hidden=s.id!=="v-"+v&&!(v==="month"&&s.id==="v-back"&&monthTab==="back")});
+  document.querySelectorAll("nav button").forEach(function(b){if(b.dataset.v===(pl?"plans":v))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.v)})});
+
+CATS.forEach(function(c,i){$("chips").append(el("label",{},el("input",{type:"radio",name:"cat",value:c.id,checked:i===0}),
+  el("span",{},el("b",{text:c.i,"aria-hidden":"true"}),el("span",{text:c.n,style:"all:unset"}))))});
+var fromCart=null;
+function openAdd(o){o=o||{};fromCart=o.cart||null;$("amt").value=o.a||"";$("note").value=o.n||"";$("date").value=iso(new Date());
+  var want=o.c||(o.cart?"other":"rides");$("holdrow").hidden=!!fromCart;holdPicked=false;document.querySelectorAll("#chips input").forEach(function(r){r.checked=r.value===want});
+  $("amt").setCustomValidity("");tip();$("add").showModal();if(!o.a)$("amt").focus();}
+
+/* What's left in a category, what related categories add up to, and whether this purchase makes sense. */
+var LABEL={week:"for rides, DoorDash, and Amazon this week",groceries:"for groceries this month",eating:"for eating out this month",
+  care:"for personal care this month",health:"for health this month",cushion:"in your cushion this month"};
+function around(d){var x=fromIso(d),a=new Date(x);a.setDate(a.getDate()-(a.getDay()+6)%7);var b=new Date(a);b.setDate(b.getDate()+6);
+  return{a:iso(a),b:iso(b),m:d.slice(0,7),wk:7-(x.getDay()+6)%7,mo:new Date(x.getFullYear(),x.getMonth()+1,0).getDate()-x.getDate()+1}}
+function advise(c,a,left,t,count,waited){var after=left-a,days=cat(c).g==="week"?t.wk:t.mo;
+  if(c==="safe")return["yes","Take it","Always. Getting home safe beats the budget, every time."];
+  if(c==="health")return["yes","Get it","Health comes first. If this runs over, use the cushion."];
+  if(c==="groceries")return after>=0?["yes","Go for it","Groceries are the cheapest way to eat."]:["maybe","Basics only","This goes over by "+money(after)+", but it still beats delivery."];
+  if(c==="delivery"&&a>35)return["no","Skip it","That's over your $35 cap for one order. Pick it up or cook something easy."];
+  if(c==="delivery"&&count>=2)return["no","Skip it","This would be order "+(count+1)+" this month, and the plan is 2."];
+  if((c==="amazon"||c==="other")&&a>50&&!waited)return["no","Wait on it","It's over $50, so put it in Wishes for 48 hours first."];
+  if(after<0)return c==="rides"?["no","Take Metro","This goes over by "+money(after)+". If you don't feel safe, log it as Safe ride home and go."]
+    :["no","Skip it","This goes over by "+money(after)+"."];
+  if(days>1&&a>left/2)return["maybe","Think twice","This uses more than half of what's left, with "+days+" days to go."];
+  return["yes","Go for it",money(after)+" left after this."];}
+function tip(){var r=document.querySelector("#chips input:checked"),c=r?r.value:"other",g=cat(c).g,a=num($("amt").value),
+    d=$("date").value||iso(new Date()),t=around(d);
+  var inW=function(e){return e.d>=t.a&&e.d<=t.b},inM=function(e){return e.d.slice(0,7)===t.m},per=g==="week"?inW:inM;
+  var left=(S.limits[g]||0)-sum(S.log.filter(function(e){return cat(e.c).g===g&&per(e)}));
+  $("tipleft").textContent=left>=0?money(left)+" left "+LABEL[g]:money(left)+" over "+LABEL[g];
+  var tot=function(ids,f){return sum(S.log.filter(function(e){return ids.indexOf(e.c)>-1&&f(e)}))};
+  $("tipall").textContent=c==="rides"||c==="safe"?"All rides, safe rides included: "+money(tot(["rides","safe"],inW))+" this week, "+money(tot(["rides","safe"],inM))+" this month"
+    :c==="delivery"||c==="eating"||c==="groceries"?"All food (groceries, eating out, and DoorDash): "+money(tot(["groceries","eating","delivery"],inM))+" this month":"";
+  var v=$("verdict"),w=$("tipwhy");v.className="";v.textContent="";w.textContent="";
+  /* Past dates already happened, so there's nothing to decide. */
+  if(d<iso(new Date())||(a===null&&c!=="safe"&&c!=="health"))return;
+  var n=S.log.filter(function(e){return e.c==="delivery"&&inM(e)}).length,x=advise(c,a||0,left,t,n,!!fromCart);
+  v.className=x[0];v.textContent=x[1];w.textContent=x[2];}
+["amt","date"].forEach(function(id){$(id).addEventListener("input",tip)});
+$("chips").addEventListener("change",tip);
+
+/* Fixing something already logged. */
+var editing=null;
+CATS.forEach(function(c){$("ecat").append(el("option",{value:c.id,text:c.i+" "+c.n}))});
+function openEdit(e){editing=e;$("ename").value=e.n||"";$("ename").placeholder=cat(e.c).n;$("ecat").value=e.c;$("eamt").value=String(e.a);$("eamt").setCustomValidity("");
+  $("edate").value=e.d;$("editdlg").showModal()}
+$("editclose").addEventListener("click",function(){$("editdlg").close()});
+$("editdlg").addEventListener("click",function(ev){if(ev.target===$("editdlg"))$("editdlg").close()});
+$("eamt").addEventListener("input",function(){this.setCustomValidity("")});
+$("editform").addEventListener("submit",function(ev){ev.preventDefault();var e=editing,a=num($("eamt").value);if(!e)return;
+  if(a===null){$("eamt").setCustomValidity("Enter a price, like 14.50");$("eamt").reportValidity();return}
+  var was={n:e.n,c:e.c,a:e.a,d:e.d};
+  e.n=$("ename").value.trim();e.c=$("ecat").value;e.a=a;e.d=$("edate").value||e.d;
+  save();$("editdlg").close();render();toast("Updated",function(){Object.assign(e,was)})});
+
+/* A beaded evening clutch: sequin ground, pastel flowers outlined in gold beads. It fades from the top as money goes. */
+(function(){var NS="http://www.w3.org/2000/svg";
+  var add=function(p,t,a){var n=document.createElementNS(NS,t);Object.keys(a).forEach(function(q){n.setAttribute(q,a[q])});p.append(n);return n};
+  var bloom=function(p,x,y,s,k,a,b){var g=add(p,"g",{transform:"translate("+x+" "+y+") scale("+s+")"});
+    for(var i=0;i<k;i++)add(g,"path",{d:"M0-5C-7-12-6-22 0-26C6-22 7-12 0-5Z",fill:i%2?a:b,"class":"beads fine",transform:"rotate("+i*360/k+")"});
+    add(g,"circle",{r:5.5,fill:"#fffaf2","class":"beads fine"});add(g,"circle",{r:1.8,cx:-1.4,cy:-1.4,fill:"#fff"})};
+  var sprig=function(p,x,y,r,s,c){var g=add(p,"g",{transform:"translate("+x+" "+y+") rotate("+r+") scale("+s+")"});
+    add(g,"path",{d:"M0 0Q18-6 40 0",fill:"none","class":"beads fine"});
+    [[8,-2,-50],[8,-2,50],[20,-3,-45],[20,-3,45],[31,-2,-35],[31,-2,35],[40,0,0]].forEach(function(l){add(g,"path",{d:"M0 0C4-5 11-5 14 0C11 5 4 5 0 0Z",fill:c,"class":"beads fine",transform:"translate("+l[0]+" "+l[1]+") rotate("+l[2]+")"})})};
+  var B=$("bodyart"),F=$("flapart"),pink="#f6a6b8",blush="#fbcdbf",lilac="#c9b3e6",sky="#b7cdf0",mint="#bfe0cf";
+  [-1,1].forEach(function(d){var X=function(v){return 160+d*v};
+    sprig(B,X(122),96,d>0?95:85,.8,sky);sprig(B,X(40),166,d>0?-12:192,.75,mint);
+    bloom(B,X(96),138,1.05,10,pink,blush);bloom(B,X(52),150,.6,8,lilac,"#e6daf5");bloom(B,X(122),164,.5,7,blush,"#fde6dd");
+    sprig(F,X(30),42,d>0?-8:188,.8,mint);bloom(F,X(84),48,.72,9,lilac,"#e6daf5");bloom(F,X(118),36,.42,7,pink,blush)});
+  bloom(F,160,68,1.35,12,pink,blush);bloom(B,160,160,.55,8,sky,"#dde8fa");
+  for(var k=0;k<60;k++){var c=add(k%2?B:F,"circle",{cx:(30+Math.random()*260).toFixed(1),cy:(k%2?90+Math.random()*82:28+Math.random()*80).toFixed(1),r:(1+Math.random()).toFixed(2),fill:"#fff","class":"tw"});c.style.animationDelay=(-Math.random()*2.8).toFixed(2)+"s"}
+  [[52,50,.9],[262,122,1],[196,96,.7],[96,166,.7]].forEach(function(p,i){var g=add($("stars"),"g",{transform:"translate("+p[0]+" "+p[1]+") scale("+p[2]+")"}),s=add(g,"path",{d:"M0-11Q1.6-1.6 11 0Q1.6 1.6 0 11Q-1.6 1.6-11 0Q-1.6-1.6 0-11Z","class":"star"});s.style.animationDelay=(-i*.8).toFixed(2)+"s"});
+  var w=document.querySelector(".bagwrap"),t;w.addEventListener("click",function(){w.classList.add("glam");clearTimeout(t);t=setTimeout(function(){w.classList.remove("glam")},1800)});
+  ["bagon","bagadd"].forEach(function(id){$(id).addEventListener("click",function(){pickPhoto(function(d){var old=S.ph,was=S.cut;S.ph=d;delete S.cut;delete S.pz;if(!save()){S.ph=old;S.cut=was;save();toast("No room for that photo");return}show("today");render();toast("New bag!")},2000)})});
+  $("zoom").addEventListener("input",function(){S.pz=Number(this.value);save();rToday()});
+  $("bagoff").addEventListener("click",function(){var old=S.ph;delete S.ph;save();show("today");render();toast("Photo removed",function(){S.ph=old})});
+})();
+
+/* The old shoulder bag's artwork. Not used now. */
+function oldBag(){var NS="http://www.w3.org/2000/svg",box=$("sequins"),stars=$("stars");
+  var add=function(p,t,a){var n=document.createElementNS(NS,t);Object.keys(a).forEach(function(q){n.setAttribute(q,a[q])});p.append(n);return n};
+  /* Big early-2000s tropical print: leaves, blue-violet blooms with yellow middles, small orange ones. */
+  var leaf=function(x,y,r,s){add(box,"path",{d:"M0 0C8-11 24-11 32 0C23 9 9 9 0 0Z",fill:"#43b45f",transform:"translate("+x+" "+y+") rotate("+r+") scale("+s+")"});
+    add(box,"path",{d:"M3 0H27",stroke:"#1f7d3c","stroke-width":"1.4",fill:"none",transform:"translate("+x+" "+y+") rotate("+r+") scale("+s+")"})};
+  var bloom=function(x,y,s,r,a,b){var g=add(box,"g",{transform:"translate("+x+" "+y+") rotate("+r+") scale("+s+")"});
+    for(var i=0;i<5;i++){add(g,"path",{d:"M0 0C-13-6-13-20-3-23Q0-20 3-23C13-20 13-6 0 0Z",fill:a,transform:"rotate("+i*72+")"});
+      add(g,"path",{d:"M0-3V-15M0-6L-4-13M0-6L4-13",stroke:b,"stroke-width":"1.5","stroke-linecap":"round",fill:"none",transform:"rotate("+i*72+")"})}
+    add(g,"circle",{r:4.6,fill:"#ffd84a"});add(g,"circle",{r:1.9,fill:"#f08a1d"})};
+  /* A small all-over print: staggered rows, each sprig nudged and turned a little. */
+  var kinds=[["#5a62e0","#c3c8ff",.42],["#ff9a3c","#fff0b8",.27],["#7b55e3","#d9c8ff",.46],["#5a62e0","#c3c8ff",.33],["#7b55e3","#d9c8ff",.36]],n=0;
+  for(var ry=0,py=120;py<244;py+=19,ry++)for(var px=36+(ry%2)*13;px<290;px+=26,n++){
+    var q=kinds[(n*3+ry)%5],jx=px+(n*37%7)-3,jy=py+(n*53%7)-3,turn=n*47%360;
+    leaf(jx,jy,turn,.42);if(n%2)leaf(jx,jy,turn+140,.36);bloom(jx,jy,q[2],turn,q[0],q[1])}
+  for(var k=0;k<45;k++){var c=document.createElementNS(NS,"circle");
+    c.setAttribute("cx",(28+Math.random()*264).toFixed(1));c.setAttribute("cy",(112+Math.random()*126).toFixed(1));c.setAttribute("r",(.6+Math.random()*1.1).toFixed(2));c.setAttribute("fill",k%3?"#ffffff":"#e6ccff");
+    c.setAttribute("class","tw");c.style.animationDelay=(-Math.random()*2.8).toFixed(2)+"s";box.append(c)}
+  /* Butterflies: x, y, size, tilt, and whether it flutters around or rests on the bag. */
+  [[66,204,1,-16,0],[246,158,1.05,18,0],[84,44,1.25,-28,0],[292,62,1.05,16,1],[26,84,.9,-14,1]].forEach(function(b,i){
+    var mk=function(t,a){var n=document.createElementNS(NS,t);Object.keys(a).forEach(function(q){n.setAttribute(q,a[q])});return n};
+    var g=mk("g",{transform:"translate("+b[0]+" "+b[1]+") rotate("+b[3]+") scale("+b[2]+")"}),f=mk("g",{"class":b[4]?"flutter":""});
+    [1,-1].forEach(function(s){var h=mk("g",{transform:"scale("+s+" 1)"}),w=mk("path",{"class":"wing",d:"M0 0C3-13 17-16 16-5C15.5 0 8 2 0 1ZM0 1C8 1 14 5 11 11C8 15 1 9 0 3Z",fill:"url(#wing)",stroke:"#4a1f7d","stroke-width":"1","stroke-linejoin":"round"});
+      w.style.animationDelay=(-i*.37).toFixed(2)+"s";h.append(w);f.append(h)});
+    f.append(mk("path",{d:"M0-5V8M0-5Q-2-9-4-10M0-5Q2-9 4-10",fill:"none",stroke:"#4a1f7d","stroke-width":"1.6","stroke-linecap":"round"}));
+    f.style.animationDelay=(-i*1.1).toFixed(2)+"s";g.append(f);$("flies").append(g)});
+  [[74,146,.8],[250,146,.9],[272,212,.9],[214,226,.8],[160,30,1]].forEach(function(p,i){var g=document.createElementNS(NS,"g"),s=document.createElementNS(NS,"path");
+    g.setAttribute("transform","translate("+p[0]+" "+p[1]+") scale("+p[2]+")");
+    s.setAttribute("d","M0 -11 Q1.6 -1.6 11 0 Q1.6 1.6 0 11 Q-1.6 1.6 -11 0 Q-1.6 -1.6 0 -11Z");s.setAttribute("class","star");s.style.animationDelay=(-i*.47).toFixed(2)+"s";
+    g.append(s);stars.append(g)});
+  var w=document.querySelector(".bagwrap"),t;w.addEventListener("click",function(){w.classList.add("glam");clearTimeout(t);t=setTimeout(function(){w.classList.remove("glam")},1800)});
+}
+
+/* A one-word quiz slows down the optional spending. Safe rides, health, groceries, past days, and finished waits skip it. */
+var quizOk=false,lastWord="";
+var WORDS={fr:"dépenser=to spend;épargner=to save money;gaspiller=to waste;le loyer=rent;un prêt=a loan;un reçu=a receipt;la monnaie=small change;bon marché=inexpensive;un portefeuille=a wallet;une facture=a bill or invoice;emprunter=to borrow;rendre=to give back;un cadeau=a gift;la livraison=delivery;un trajet=a journey or commute;le lendemain=the next day;désormais=from now on;pourtant=however;plutôt=rather;malgré=despite;un avocat=a lawyer;une preuve=proof;un témoin=a witness;une loi=a law;un droit=a right;oser=to dare;ranger=to tidy up;le quotidien=everyday life;une ceinture=a belt;un rendez-vous=an appointment;éviter=to avoid;attendre=to wait;un métier=a profession;ailleurs=elsewhere;un défi=a challenge",
+  en:"parsimonious=unwilling to spend;profligate=recklessly wasteful;munificent=lavishly generous;impecunious=having little money;pecuniary=relating to money;ostentatious=showy, meant to impress;abstemious=restrained, not indulgent;sybaritic=devoted to luxury;perspicacious=having keen insight;temerity=reckless boldness;equanimity=calm under pressure;propitious=favorable;assiduous=diligent and persistent;laconic=using few words;mendacious=dishonest;obdurate=stubbornly unmoved;quixotic=idealistic but impractical;sagacious=wise;inimical=hostile or harmful;lugubrious=exaggeratedly mournful;mellifluous=sweet-sounding;recalcitrant=resisting authority;sanguine=optimistic;truculent=eager to fight;venal=open to bribery;winsome=charming;fastidious=very attentive to detail;ephemeral=lasting a very short time;insouciant=carefree;pulchritude=physical beauty"};
+["fr","en"].forEach(function(k){WORDS[k]=WORDS[k].split(";").map(function(p){return p.split("=")})});
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function needsQuiz(){if(S.quiz==="off")return false;var r=document.querySelector("#chips input:checked"),c=r?r.value:"other";
+  if(c==="safe"||c==="health"||c==="groceries"||$("date").value<iso(new Date()))return false;
+  var it=fromCart&&S.cart.find(function(x){return x.id===fromCart});return!(it&&Date.now()>=readyAt(it))}
+function askQuiz(){var k=S.quiz==="fr"||S.quiz==="en"?S.quiz:Math.random()<.5?"fr":"en",L=WORDS[k],q;do{q=pickWord(L)}while(q[0]===lastWord);lastWord=q[0];
+  $("quizkind").textContent=k==="fr"?"What does this French word mean?":"What does this word mean?";
+  $("quizword").textContent=q[0];$("quizword").lang=k;$("quizmsg").textContent="";
+  var opts=shuffle(shuffle(L.filter(function(w){return w!==q})).slice(0,3).concat([q])),box=$("quizopts");box.replaceChildren();
+  opts.forEach(function(o){box.append(el("button",{type:"button",cls:"plain",text:o[1],on:{click:function(){var b=this;
+    box.querySelectorAll("button").forEach(function(n,i){n.disabled=true;if(opts[i]===q)n.classList.add("right")});
+    learn(k,q,o===q);
+    if(o===q){$("quizmsg").textContent="Correct! Still want to spend it?";box.append(el("button",{type:"button",cls:"primary",text:"Yes, log it",on:{click:passQuiz}}),
+      el("button",{type:"button",cls:"plain",text:"Actually, never mind",on:{click:function(){$("quizdlg").close();$("add").close();toast("That's a win.")}}}))}
+    else{b.classList.add("wrong");$("quizmsg").textContent="Not quite. "+q[0]+" means "+q[1]+".";box.append(el("button",{type:"button",cls:"primary",text:"Try another word",on:{click:askQuiz}}))}}}}))});
+  if(!$("quizdlg").open)$("quizdlg").showModal()}
+function passQuiz(){$("quizdlg").close();quizOk=true;$("addform").dispatchEvent(new Event("submit",{cancelable:true}))}
+$("quizskip").addEventListener("click",passQuiz);
+$("quizclose").addEventListener("click",function(){$("quizdlg").close()});
+$("quizset").addEventListener("change",function(){S.quiz=this.value;save()});
+
+/* Tap the purse to log. The flap lifts to show the lining, stays open while you log, then folds shut. */
+var flapBox=null,flapBusy=false,ratio={};
+function bagRatio(fn){if(ratio.k===S.ph.length)return fn(ratio.v);var im=new Image();im.onload=function(){ratio={k:S.ph.length,v:im.width/im.height};fn(ratio.v)};im.onerror=function(){fn(0)};im.src=S.ph}
+function openFlap(done){
+  if(flapBox||S.cut!==1||matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
+  bagRatio(function(r){if(r<1.3||r>2.3)return done(); /* only envelope-shaped bags have a flap to lift */
+    var w=document.querySelector(".bagwrap"),s=w.clientWidth/248,z=S.pz||1,bw=(r>264/152?264:152*r)*z,bh=bw/r,L=(160-bw/2-36)*s,T=(100-bh/2-18)*s,W=bw*s,H=bh*s;
+    var clip="polygon("+[[0,0],[1,0],[1,.325],[.51,.695],[0,.325]].map(function(p){return(L+p[0]*W).toFixed(1)+"px "+(T+p[1]*H).toFixed(1)+"px"}).join(",")+")";
+    var art=w.querySelector("svg").cloneNode(true);art.removeAttribute("role");
+    var inside=el("div",{cls:"lining"}),back=el("div",{cls:"lining back"}),front=el("div",{cls:"front"},art),flap=el("div",{cls:"flap"},back,front);
+    [inside,back,front].forEach(function(n){n.style.clipPath=clip;n.style.webkitClipPath=clip});
+    flap.style.transformOrigin="50% "+T.toFixed(1)+"px";
+    /* A cream card waits in the pocket, slides up, and becomes the form. */
+    var slip=el("div",{cls:"slip"},el("span",{text:"Spending"})),pocket=el("div",{cls:"lining pocket"},slip);
+    pocket.style.clipPath=clip;pocket.style.webkitClipPath=clip;
+    slip.style.cssText="left:"+(L+W*.17)+"px;top:"+(T+H*.74)+"px;width:"+W*.66+"px;height:"+H*.8+"px";slip.style.setProperty("--lift",(-H*.68)+"px");
+    flapBox=el("div",{cls:"flapbox","aria-hidden":"true"},inside,pocket,flap);flapBox.style.perspectiveOrigin="50% "+(T+H/2).toFixed(1)+"px";
+    w.append(flapBox);flap.getBoundingClientRect();flap.classList.add("up");slip.classList.add("out");setTimeout(done,740)})}
+function fromPurse(){var n=flapBox&&flapBox.querySelector(".slip"),d=$("add");if(!n||!d.animate)return;
+  d.classList.add("frompurse");var a=n.getBoundingClientRect(),b=d.getBoundingClientRect();n.style.visibility="hidden";
+  d.animate([{transformOrigin:"0 0",transform:"translate("+(a.left-b.left)+"px,"+(a.top-b.top)+"px) scale("+a.width/b.width+","+a.height/b.height+")"},
+    {transformOrigin:"0 0",transform:"none"}],{duration:460,easing:"cubic-bezier(.25,.8,.25,1)"})}
+/* Closing tucks the card back in, then the flap folds over it. */
+function closeFlap(){var b=flapBox;$("add").classList.remove("frompurse");if(!b)return;flapBox=null;var n=b.querySelector(".slip");n.style.visibility="";n.style.transitionDelay="0s";
+  n.getBoundingClientRect();n.classList.remove("out");setTimeout(function(){b.lastElementChild.classList.remove("up")},260);setTimeout(function(){b.remove()},830)}
+$("add").addEventListener("close",closeFlap);
+(function(){var w=document.querySelector(".bagwrap");w.addEventListener("click",function(ev){if(!S.ph||flapBusy||ev.target.closest("#bagadd"))return;
+  flapBusy=true;openFlap(function(){flapBusy=false;if(document.querySelector("dialog[open]"))closeFlap();else{openAdd();fromPurse()}})})})();
+function flyOut(t){var w=document.querySelector(".bagwrap"),n=el("span",{cls:"fly",text:t,"aria-hidden":"true"});w.append(n);setTimeout(function(){n.remove()},1500)}
+
+/* Waits and their countdowns. */
+var holdPicked=false;
+function readyAt(it){return it.at+(it.dur||48*3600e3)}
+function clock(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":"+pad(m):m)+":"+pad(s%60)}
+$("holdfor").addEventListener("change",function(){holdPicked=true});
+$("amt").addEventListener("input",function(){if(!holdPicked)$("holdfor").value=(num($("amt").value)||0)>50?"2880":"10"});
+$("hold").addEventListener("click",function(){var a=num($("amt").value);
+  if(a===null){$("amt").setCustomValidity("Enter an amount, like 14.50");$("amt").reportValidity();return}
+  var r=document.querySelector("#chips input:checked"),c=r?r.value:"other",mins=Number($("holdfor").value);
+  var it={id:uid(),n:$("note").value.trim()||cat(c).n,p:a,c:c,at:Date.now(),dur:mins*6e4,s:"wait",q:1};
+  S.cart.push(it);save();$("add").close();show("today");render();
+  toast("The timer's running",function(){S.cart.splice(S.cart.indexOf(it),1)})});
+$("amt").addEventListener("input",function(){this.setCustomValidity("")});
+setInterval(function(){var now=Date.now(),done=false;
+  document.querySelectorAll("[data-ready]").forEach(function(n){var t=Number(n.dataset.ready);if(t<=now)done=true;n.textContent=clock(t-now)});
+  var f=document.activeElement,busy=f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName);
+  if(done&&!busy&&!document.querySelector("dialog[open]")){render();toast("Time's up on something. Still want it?")}},1000);
+$("open").addEventListener("click",function(){openAdd()});
+$("close").addEventListener("click",function(){$("add").close()});
+$("add").addEventListener("click",function(e){if(e.target===$("add"))$("add").close()});
+$("addform").addEventListener("submit",function(ev){ev.preventDefault();var a=num($("amt").value);
+  if(a===null){$("amt").setCustomValidity("Enter an amount, like 14.50");$("amt").reportValidity();$("amt").addEventListener("input",function(){this.setCustomValidity("")},{once:true});return}
+  if(!quizOk&&needsQuiz()){askQuiz();return}
+  quizOk=false;
+  var r=document.querySelector("#chips input:checked"),e={id:uid(),a:a,c:r?r.value:"other",n:$("note").value.trim(),d:$("date").value||iso(new Date())};
+  S.log.push(e);var it=null,ix=-1;
+  if(fromCart){ix=S.cart.findIndex(function(x){return x.id===fromCart});if(ix>-1)it=S.cart.splice(ix,1)[0]}
+  save();$("add").close();show("today");render();
+  flyOut("-"+money(a));
+  toast(e.c==="safe"?"Logged. Glad you got home safe.":"Logged "+money(a),function(){S.log.splice(S.log.indexOf(e),1);if(it)S.cart.splice(ix,0,it)});});
+
+$("wantform").addEventListener("submit",function(ev){ev.preventDefault();var u=link($("wlink").value),p=num($("wprice").value),n=$("wname").value.trim()||(u?nameFrom(u):"");
+  if(!n){$("wname").setCustomValidity("What do you want?");$("wname").reportValidity();return}
+  var w={id:uid(),n:n,p:p,note:$("wnote").value.trim(),u:link($("wlink").value),ph:newPhoto||undefined},full=false;
+  S.wishes.push(w);if(!save()&&w.ph){delete w.ph;full=true;save()}
+  newPhoto=null;$("wprev").hidden=true;$("wphoto").textContent="Add a photo";ev.target.reset();$("wishdlg").close();render();
+  toast(full?"Added, but there was no room for the photo":"Added to your wish list")});
+var newPhoto=null;
+$("wphoto").addEventListener("click",function(){pickPhoto(function(d){newPhoto=d;$("wprev").src=d;$("wprev").hidden=false;$("wphoto").textContent="Change photo"})});
+var autoName="";
+function fillName(){var u=link($("wlink").value);if(!u)return;var w=$("wname");
+  if(!w.value.trim()||w.value===autoName){autoName=nameFrom(u);w.value=autoName}}
+$("wlink").addEventListener("input",fillName);
+/* A line from Claude, "Name | 695 | https://link | note", fills the whole form when pasted. */
+["wname","wlink"].forEach(function(id){$(id).addEventListener("paste",pasted)});
+function pasted(ev){var t=(ev.clipboardData||{getData:function(){return""}}).getData("text"),a=t.split("|").map(function(s){return s.trim()});
+  if(link(t)){ev.preventDefault();$("wlink").value=link(t);fillName();return}
+  if(a.length<2||num(a[1])===null)return;ev.preventDefault();
+  $("wname").value=a[0].slice(0,80);$("wprice").value=num(a[1]);$("wlink").value=link(a[2]);$("wnote").value=(a[3]||"").slice(0,80);
+  toast("Filled in. Add a photo if you want one.")}
+$("onceform").addEventListener("submit",function(ev){ev.preventDefault();var a=num($("oamt").value),n=$("oname").value.trim();
+  if(!n||a===null){toast("Add a name and an amount");return}
+  S.once.push({id:uid(),n:n,a:a,due:"",done:false});save();ev.target.reset();render()});
+
+var staleOk=0;
+function photos(d){return(d.ph?1:0)+(d.wishes||[]).concat(d.cart||[]).filter(function(x){return x.ph}).length}
+function photoWord(d){var n=photos(d);return n===0?"no photos":n===1?"1 photo":n+" photos"}
+$("swcopy").addEventListener("click",function(){var t=JSON.stringify(S),ok=function(){toast("Copied with "+photoWord(S))};
+  /* Some browsers block the first way of copying, so try the older one, then leave the full text to copy by hand. */
+  var older=function(){var a=el("textarea",{value:t,readOnly:true});a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;min-height:0;opacity:0";$("swdlg").append(a);a.focus();a.setSelectionRange(0,t.length);
+    var did=false;try{did=document.execCommand("copy")}catch(e){}a.remove();
+    if(did)ok();else{$("swdlg").close();show("setup");$("backup").value=t;$("backup").focus();$("backup").select();toast("Copy the text in this box. It has "+photoWord(S)+".")}};
+  try{navigator.clipboard.writeText(t).then(ok,older)}catch(e){older()}});
+$("swopen").addEventListener("click",function(){$("swdlg").showModal()});
+$("swclose").addEventListener("click",function(){$("swdlg").close()});
+$("swdlg").addEventListener("click",function(e){if(e.target===$("swdlg"))$("swdlg").close()});
+$("swpaste").addEventListener("click",function(){var byHand=function(){$("swdlg").close();show("setup");$("backup").value="";$("backup").focus();toast("Paste into the box, then tap Restore")};
+  try{navigator.clipboard.readText().then(function(t){var before=S;$("backup").value=t;$("restore").click();$("backup").value="";
+    if(S!==before){$("swdlg").close();show("today");toast("Everything's here, with "+photoWord(S),function(){S=before})}},byHand)}catch(e){byHand()}});
+$("mkbackup").addEventListener("click",function(){var t=$("backup");t.value=JSON.stringify(S,function(k,v){return k==="ph"?undefined:v});t.focus();t.select();
+  var manual=function(){toast("Backup is in the box. Copy it from there.")};
+  try{navigator.clipboard.writeText(t.value).then(function(){toast("Backup copied")},manual)}catch(e){manual()}});
+$("restore").addEventListener("click",function(){var d=null;try{d=JSON.parse($("backup").value)}catch(e){}
+  if(!valid(d)){toast("That isn't a Purse backup. Paste the whole thing.");return}
+  if(d.t&&S.t&&d.t<S.t&&staleOk!==d.t){staleOk=d.t;toast("That copy is older than this device. Tap again to use it anyway.");return}
+  /* Copies travel without photos, so keep the ones already here. */
+  if(!d.ph&&S.ph){d.ph=S.ph;d.cut=S.cut;d.pz=S.pz}
+  ["wishes","cart"].forEach(function(k){(d[k]||[]).forEach(function(x){var m=(S.wishes||[]).concat(S.cart).find(function(y){return y.id===x.id});if(!x.ph&&m&&m.ph)x.ph=m.ph})});
+  var old=S;S=upgrade(d);save();render();toast("Restored, with "+photoWord(S),function(){S=old})});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!$("v-setup").contains(document.activeElement))render()});
+
+/* ---- Charms, recap, quick log, next outing, history, closet, and words ---- */
+var planTab="out",histOpen={},monthTab="spend";
+/* Backsies sits right below Month's own tabs. */
+$("v-month").after($("v-back"));
+/* Month shows one section at a time, with a line on top that fits it. */
+function monthView(){var k=iso(new Date()).slice(0,7),pd=S.paid[k]||{};
+  document.querySelectorAll("[data-m]").forEach(function(d){d.hidden=d.dataset.m!==monthTab});
+  document.querySelectorAll("#monthseg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.t===monthTab))});
+  if(monthTab==="bills"){var due=S.bills.filter(function(x){return!pd[x.id]}),owe=due.reduce(function(t,x){return t+billAmt(x,k)},0)+sum(S.once.filter(function(x){return!x.done}));
+    $("monthline").textContent=owe?money(owe)+" left to pay":"Everything's paid. Look at you."}
+  else if(monthTab==="back")$("monthline").textContent="Returns to make and refunds on the way";
+  else if(monthTab==="hist")$("monthline").textContent="Everything you've logged";}
+document.querySelectorAll("#monthseg button").forEach(function(b){b.addEventListener("click",function(){monthTab=b.dataset.t;show("month");render()})});
+function addDays(s,n){var d=fromIso(s);d.setDate(d.getDate()+n);return iso(d)}
+function pot(a,b){return sum(S.log.filter(function(e){return e.d>=a&&e.d<=b&&cat(e.c).g==="week"}))}
+/* One charm for each finished day of the week that the purse wasn't touched. */
+var CHARMS=["M12 20C4 14 3 9 6 6.5C8.5 4.5 11 6 12 8C13 6 15.5 4.5 18 6.5C21 9 20 14 12 20Z",
+  "M12 3L14.6 9.2L21 9.7L16 14L17.7 20.5L12 17L6.3 20.5L8 14L3 9.7L9.4 9.2Z","M15 3A9 9 0 1 0 21 15A7.5 7.5 0 0 1 15 3Z",
+  "M12 12L4 6V18ZM12 12L20 6V18ZM12 9.5A2.5 2.5 0 1 0 12.01 9.5Z","M12 5A7 7 0 1 0 12.01 5Z",
+  "M12 12C6 10 8 3 12 4C16 3 18 10 12 12C18 10 22 15 18 18C15 22 11 17 12 12C13 17 9 22 6 18C2 15 6 10 12 12Z","M12 3L18 10L12 21L6 10Z"];
+function rCharms(){var box=$("charms"),w=week().a,today=iso(new Date()),got=0;box.replaceChildren();
+  CHARMS.forEach(function(p,i){var d=addDays(w,i),st=d<S.start?"off":d<today?(pot(d,d)?"off":"on"):d===today?(pot(d,d)?"off":"now"):"next";if(st==="on")got++;
+    var s=el("span",{cls:"charm "+st});s.innerHTML='<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>';box.append(s)});
+  box.setAttribute("role","img");box.setAttribute("aria-label",got+(got===1?" charm":" charms")+" this week for days you didn't touch the purse");}
+/* Shows on Sunday for the week that's ending, and Monday or Tuesday for the one before. */
+function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,a=dow===6?w.a:dow<2?addDays(w.a,-7):null;box.replaceChildren();
+  if(!a||S.seen===a||addDays(a,6)<S.start)return;var b=addDays(a,6),L=S.log.filter(function(e){return e.d>=a&&e.d<=b});if(!L.length&&!(S.kept||[]).length)return;
+  var spent=pot(a,b),go=sum((S.kept||[]).filter(function(k){return k.d>=a&&k.d<=b})),kept=Math.max(0,S.limits.week-spent)+go,best=null,today=iso(new Date());
+  for(var i=0;i<7;i++){var d=addDays(a,i);if(d<S.start||d>today)continue;var v=pot(d,d);if(!best||v<best.v)best={d:d,v:v}}
+  var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
+  box.append(el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close recap",on:{click:function(){S.seen=a;save();render()}}}),
+    el("p",{cls:"script",text:"Your week"}),line("From the purse",money(spent)+" of "+money(S.limits.week)),line("Everything you logged",money(sum(L))),line("Let go",money(go)),
+    best?line("Best day",fromIso(best.d).toLocaleDateString("en-US",{weekday:"long"})+", "+money(best.v)):null,
+    el("p",{cls:"darling",text:kept>0?"You kept "+money(kept)+" this week, darling.":"A little over this week, darling. Monday is a fresh purse."})));}
+/* Things logged three or more times in the last two months become shortcuts. */
+function rQuick(){var box=$("quick"),since=addDays(iso(new Date()),-60),G={};box.replaceChildren();
+  S.log.forEach(function(e){if(e.d<since)return;var k=e.c+"|"+(e.n||"").toLowerCase();(G[k]=G[k]||{c:e.c,n:e.n||"",a:[]}).a.push(e.a)});
+  Object.keys(G).map(function(k){return G[k]}).filter(function(g){return g.a.length>=3}).sort(function(x,y){return y.a.length-x.a.length}).slice(0,3).forEach(function(g){
+    var s=g.a.slice().sort(function(p,q){return p-q}),m=s[Math.floor(s.length/2)];
+    box.append(el("button",{cls:"plain chip",type:"button",text:cat(g.c).i+" "+(g.n||cat(g.c).n)+" "+money(m),on:{click:function(){openAdd({a:m,n:g.n,c:g.c})}}}))});}
+function rNext(){var box=$("nextout"),t=iso(new Date());box.replaceChildren();
+  var o=S.outings.filter(function(x){return!x.done&&x.d>=t}).sort(function(a,b){return a.d<b.d?-1:1})[0];if(!o)return;
+  var n=Math.round((fromIso(o.d)-fromIso(t))/864e5),when=n===0?"today":n===1?"tomorrow":n<7?fromIso(o.d).toLocaleDateString("en-US",{weekday:"long"}):day(o.d);
+  box.append(el("button",{cls:"nextout",type:"button",on:{click:function(){show("out")}}},el("span",{cls:"grow"},el("small",{text:"Next up"}),el("b",{text:o.n+", "+when})),el("span",{cls:"num",text:money(parts(o.i))+" planned"})));}
+function rHist(){var box=$("hist"),M={};if(!box){box=el("div",{id:"hist"});$("v-month").append(el("h2",{text:"History"}),box)}box.replaceChildren();
+  S.log.forEach(function(e){(M[e.d.slice(0,7)]=M[e.d.slice(0,7)]||[]).push(e)});var ks=Object.keys(M).sort().reverse();
+  if(!ks.length)box.append(el("div",{cls:"card"},el("p",{cls:"empty",text:"Everything you log will show up here."})));
+  ks.forEach(function(k){var L=M[k].sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}),d=el("details",{cls:"card hist"},
+      el("summary",{},el("span",{cls:"grow",text:fromIso(k+"-01").toLocaleDateString("en-US",{month:"long",year:"numeric"})}),el("span",{cls:"num",text:money(sum(L))})));
+    d.open=!!histOpen[k];d.addEventListener("toggle",function(){histOpen[k]=d.open});L.forEach(function(e){d.append(logRow(e))});box.append(d)});}
+/* The closet: one bag to start, and another slot for every four finished weeks under budget. */
+function goodWeeks(){var a=week().a,n=0,seen={};S.log.forEach(function(e){var d=fromIso(e.d);d.setDate(d.getDate()-(d.getDay()+6)%7);seen[iso(d)]=1});
+  Object.keys(seen).forEach(function(w){if(w<a&&pot(w,addDays(w,6))<=S.limits.week)n++});return n}
+function rCloset(){S.closet=(S.closet||[]).filter(function(b){return b.ph});var box=$("closet"),g=goodWeeks(),slots=1+Math.floor(g/4),have=(S.ph?1:0)+S.closet.length;box.replaceChildren();
+  S.closet.forEach(function(b,i){box.append(el("button",{type:"button",cls:"peg","aria-label":"Carry bag "+(i+2),on:{click:function(){
+    var cur={ph:S.ph,cut:S.cut,pz:S.pz};S.ph=b.ph;S.cut=b.cut;S.pz=b.pz;if(cur.ph)S.closet[i]=cur;else S.closet.splice(i,1);save();show("today");render();toast("Switched bags")}}},el("img",{src:b.ph,alt:""})))});
+  if(S.ph&&have<slots)box.append(el("button",{type:"button",cls:"peg plus2",text:"+","aria-label":"Add a bag to your closet",on:{click:function(){pickPhoto(function(d){
+    var cur={ph:S.ph,cut:S.cut,pz:S.pz};S.closet.push(cur);S.ph=d;delete S.cut;delete S.pz;
+    if(!save()){S.closet.pop();S.ph=cur.ph;S.cut=cur.cut;S.pz=cur.pz;save();toast("No room for another bag");return}show("today");render();toast("New bag!")},2000)}}}));
+  $("closetline").textContent=(4-g%4)+(4-g%4===1?" more week":" more weeks")+" under budget unlocks "+(slots>1?"another":"a second")+" bag. "+g+" so far.";}
+/* Words: right answers are known, wrong ones come back sooner. */
+function learn(k,q,ok){S.words=S.words||{};S.words[q[0]]={k:k,m:q[1],ok:ok};save()}
+function pickWord(L){var miss=L.filter(function(w){var s=S.words&&S.words[w[0]];return s&&!s.ok});
+  return miss.length&&Math.random()<.4?miss[Math.floor(Math.random()*miss.length)]:L[Math.floor(Math.random()*L.length)]}
+function rWords(){var W=S.words||{},ks=Object.keys(W).sort(),box=$("words");box.replaceChildren();
+  var know=ks.filter(function(w){return W[w].ok}),not=ks.filter(function(w){return!W[w].ok});
+  if(!ks.length){box.append(el("p",{cls:"empty",text:"Words from the quiz collect here."}));return}
+  [["Learned",know],["Still learning",not]].forEach(function(g){if(!g[1].length)return;var d=el("details",{cls:"hist"},el("summary",{},el("span",{cls:"grow",text:g[0]}),el("span",{cls:"num",text:String(g[1].length)})));
+    g[1].forEach(function(w){d.append(el("div",{cls:"row"},el("div",{cls:"grow"},el("b",{text:w,lang:W[w].k}),el("small",{text:W[w].m}))))});box.append(d)})}
+/* Big wishes start grey and fill with color from the bottom as you save. */
+function wishPic(x){var big=x.p>BIG,f=x.p?Math.min(1,(x.sv||0)/x.p):0;if(!big||f>=1)return el("img",{src:x.ph,alt:x.n});
+  var c=el("img",{src:x.ph,alt:""});c.style.clipPath="inset("+(100-f*100).toFixed(1)+"% 0 0 0)";
+  return el("span",{cls:"fillpic"},el("img",{cls:"grey",src:x.ph,alt:x.n+", "+Math.round(f*100)+"% saved"}),c)}
+function rExtra(){if(!S.start)S.start=iso(new Date());rCharms();rRecap();rQuick();rNext();rHist();rCloset();rWords();monthView();
+  document.querySelectorAll("#planseg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.p===planTab))})}
+document.querySelectorAll("#planseg button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.p);render()})});
+$("gear").addEventListener("click",function(){show($("v-setup").hidden?"setup":"today");render()});
+
+/* Hold the screen still, like an installed app: no pinch and no double-tap zoom. */
+(function(){var m=document.querySelector("meta[name=viewport]");if(!m){m=document.createElement("meta");m.name="viewport";document.head.append(m)}
+  m.content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";
+  ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+  document.addEventListener("touchmove",function(ev){if(ev.touches.length>1)ev.preventDefault()},{passive:false});
+})();
+
+/* Purse comes with a bag: if a picture named "bag" sits next to this file, every device starts out carrying it. */
+function builtInBag(names){if(S.ph||!names.length)return;
+  fetch(names[0]).then(function(r){if(!r.ok||!/^image\//.test(r.headers.get("content-type")||""))throw 0;return r.blob()}).then(function(b){
+    var r=new FileReader();r.onload=function(){if(S.ph)return;S.ph=r.result;delete S.cut;delete S.pz;save();render()};r.readAsDataURL(b);
+  }).catch(function(){builtInBag(names.slice(1))})}
+
+show("today");render();
+builtInBag(["bag.png","bag.jpg","bag.jpeg","bag.webp"]);
+})();
+</script>

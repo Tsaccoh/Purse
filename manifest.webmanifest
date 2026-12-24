@@ -1,0 +1,14 @@
+{
+  "name": "Purse",
+  "short_name": "Purse",
+  "description": "A posh little budget you carry with you.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3e4ec",
+  "theme_color": "#f3e4ec",
+  "icons": [
+    { "src": "icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}

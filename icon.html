@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Purse logo</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,500&family=Figtree:wght@400;600&display=swap">
+<style>
+body{margin:0;padding:32px 20px;background:#fff;color:#4a2233;font:16px/1.5 Figtree,system-ui,sans-serif;text-align:center}
+img{display:block;width:min(260px,70vw);margin:20px auto;border-radius:22.5%;box-shadow:0 8px 24px rgba(190,100,135,.35)}
+a{display:inline-block;background:#a80f3c;color:#fff;font-weight:600;text-decoration:none;border-radius:14px;padding:14px 22px}
+p{max-width:34ch;margin:16px auto}
+</style>
+</head>
+<body>
+<img id="logo" alt="Purse logo: an elegant white dollar sign with two fine lines on baby pink satin">
+<a id="save" download="icon.png">Save icon.png</a>
+<p>On a phone, press and hold the logo to save it. Then add it to your GitHub folder with the name icon.png.</p>
+<script>
+(function(){
+  var N = 1024, C = N / 2, c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = c.height = N;
+  function draw(){
+    /* Baby pink satin, edge to edge, lighter at the top left. The phone rounds the corners. */
+    var r = g.createRadialGradient(N * .34, N * .24, 40, C, C, N * .8);
+    r.addColorStop(0, "#fde3ec"); r.addColorStop(.45, "#f9c3d5"); r.addColorStop(1, "#ef9fba");
+    g.fillStyle = r; g.fillRect(0, 0, N, N);
+
+    /* The mark is drawn on its own layer first, so the letter and its lines cast one shadow together. */
+    var k = document.createElement("canvas"), q = k.getContext("2d"); k.width = k.height = N;
+    q.fillStyle = q.strokeStyle = "#ffffff";
+
+    /* An elegant slanted S, like a fashion masthead, centered by its real ink. */
+    q.font = "italic 500 720px 'Bodoni Moda', Didot, 'Playfair Display', Georgia, serif"; q.textBaseline = "alphabetic"; q.textAlign = "left";
+    var m = q.measureText("S"), w = m.actualBoundingBoxRight + m.actualBoundingBoxLeft, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    var tx = C - w / 2 + m.actualBoundingBoxLeft, ty = C - h / 2 + m.actualBoundingBoxAscent;
+    q.fillText("S", tx, ty); q.lineWidth = 5; q.lineJoin = "round"; q.strokeText("S", tx, ty);
+
+    /* Two fine lines through it, leaning with the letter. */
+    var lean = .2, reach = h / 2 + 88; q.lineWidth = 15; q.lineCap = "round";
+    [-34, 34].forEach(function(dx){
+      q.beginPath(); q.moveTo(C + dx + reach * lean, C - reach); q.lineTo(C + dx - reach * lean, C + reach); q.stroke();
+    });
+
+    /* A deeper rose shadow keeps the white readable at home screen size. */
+    g.save(); g.shadowColor = "rgba(176,62,104,.7)"; g.shadowBlur = 22; g.shadowOffsetY = 9; g.drawImage(k, 0, 0); g.restore();
+
+    var url = c.toDataURL("image/png");
+    document.getElementById("logo").src = url; document.getElementById("save").href = url;
+  }
+  document.fonts.load("italic 500 720px 'Bodoni Moda'", "S").then(draw, draw);
+})();
+</script>
+</body>
+</html>
