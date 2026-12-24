@@ -267,6 +267,8 @@ rect.beads,path.beads:not(.fine){fill:none}
 .plan .lk{margin:4px 0 14px}
 .plan .lk .amt{flex:1;width:auto}
 .mid{display:block;margin:6px auto 0}
+.wpr{display:flex;align-items:center;justify-content:space-between}
+.wpen{text-decoration:none;font-size:19px;min-width:44px;margin:-8px -10px -8px 0}
 .thumb{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}
 .outing{margin-bottom:14px;padding:14px 16px}
 .outing .top{gap:12px;align-items:flex-start}
@@ -632,6 +634,19 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
   </form>
 </dialog>
 
+<dialog id="wedlg" aria-labelledby="wedt">
+  <div class="top"><h2 id="wedt" style="margin:0">Edit wish</h2><button type="button" class="x" id="wedclose" aria-label="Close">×</button></div>
+  <form class="inline" id="wedform" novalidate>
+    <label class="full" for="wedname">Name</label>
+    <input type="text" id="wedname" maxlength="80" style="grid-column:1/-1">
+    <label class="full" for="wedprice">Price</label>
+    <input class="amt" id="wedprice" inputmode="decimal" autocomplete="off" style="grid-column:1/-1">
+    <label class="full" for="wednote">Note</label>
+    <input type="text" id="wednote" maxlength="80" style="grid-column:1/-1">
+    <button class="primary" style="margin-top:6px">Save changes</button>
+  </form>
+</dialog>
+
 <dialog id="plandlg" aria-labelledby="plant">
   <div class="top"><h2 id="plant" style="margin:0">Gameplan</h2><button type="button" class="x" id="planclose" aria-label="Close">×</button></div>
   <p class="soft" id="planname"></p>
@@ -910,7 +925,7 @@ function rWait(){$("savedamt").textContent=money(S.saved||0);
     el("button",{cls:"pic",type:"button","aria-label":(x.ph?"Change photo of ":"Add photo of ")+x.n,on:{click:function(){pickPhoto(function(d){
       var old=x.ph;x.ph=d;if(!save()){x.ph=old;save();toast("No room for that photo. Remove one first.")}render()})}}},
       x.ph?wishPic(x):el("span",{text:"Add photo"})),
-    el("div",{cls:"body"},x.p?el("span",{cls:"num",text:money(x.p)}):el("input",{cls:"amt",placeholder:"$ price",inputMode:"decimal",autocomplete:"off","aria-label":"Price of "+x.n,on:{change:function(){
+    el("div",{cls:"body"},x.p?el("div",{cls:"wpr"},el("span",{cls:"num",text:money(x.p)}),el("button",{cls:"tiny wpen",type:"button",text:"\u270E\uFE0E","aria-label":"Edit "+x.n,"aria-haspopup":"dialog",on:{click:function(){openWish(x)}}})):el("input",{cls:"amt",placeholder:"$ price",inputMode:"decimal",autocomplete:"off","aria-label":"Price of "+x.n,on:{change:function(){
       var v=num(this.value);if(v===null){this.value="";toast("Enter a price, like 695");return}x.p=v;save();render()}}}),el("b",{text:x.n}),x.note?el("small",{cls:"soft",text:x.note}):null,
       linkBit(x,u),
       x.p&&x.sv?sliver(x):null,
@@ -1135,6 +1150,18 @@ $("wishclose").addEventListener("click",function(){$("wishdlg").close()});
 $("wishdlg").addEventListener("click",function(e){if(e.target===$("wishdlg"))$("wishdlg").close()});
 /* Messages have to sit inside an open pop-up to be seen, and come back out when it closes. */
 document.querySelectorAll("dialog").forEach(function(d){d.addEventListener("close",function(){document.body.append($("toast"))})});
+/* Editing a wish. The suggested gameplan and the savings bar follow the new price. */
+var wishNow=null;
+function openWish(x){wishNow=x;$("wedname").value=x.n;$("wedprice").value=x.p?String(x.p):"";$("wednote").value=x.note||"";
+  $("wedname").setCustomValidity("");$("wedprice").setCustomValidity("");$("wedlg").showModal()}
+$("wedclose").addEventListener("click",function(){$("wedlg").close()});
+$("wedlg").addEventListener("click",function(e){if(e.target===$("wedlg"))$("wedlg").close()});
+["wedname","wedprice"].forEach(function(id){$(id).addEventListener("input",function(){this.setCustomValidity("")})});
+$("wedform").addEventListener("submit",function(ev){ev.preventDefault();var x=wishNow,n=$("wedname").value.trim(),p=num($("wedprice").value);if(!x)return;
+  if(!n){$("wedname").setCustomValidity("Give it a name");$("wedname").reportValidity();return}
+  if(p===null){$("wedprice").setCustomValidity("Enter a price, like 1150");$("wedprice").reportValidity();return}
+  var was={n:x.n,p:x.p,note:x.note};x.n=n;x.p=p;x.note=$("wednote").value.trim();
+  save();$("wedlg").close();render();toast("Updated",function(){Object.assign(x,was)})});
 $("planclose").addEventListener("click",function(){$("plandlg").close()});
 $("plandlg").addEventListener("click",function(e){if(e.target===$("plandlg"))$("plandlg").close()});
 $("newout").addEventListener("click",function(){openOut(null,false)});
