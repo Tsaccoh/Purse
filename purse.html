@@ -1,5 +1,5 @@
 <title>Purse</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Great+Vibes&family=Bodoni+Moda:ital,wght@1,500&display=swap">
 <style>
 :root{
   --bg:#f3e4ec; --card:#fffafc; --ink:#2b0d1c; --soft:#74505f; --line:#e3c9d5;
@@ -164,6 +164,20 @@ nav button{font-size:15px}
 .fillpic{position:relative;display:block;width:100%;height:100%}
 .fillpic img{position:absolute;inset:0}
 .fillpic .grey{filter:grayscale(1);opacity:.5}
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 34% 24%,#fde3ec,#f9c3d5 48%,#ef9fba);color:#fff;animation:splashout .55s ease-in 1.9s forwards}
+#splash svg{width:112px;height:140px;filter:drop-shadow(0 3px 7px rgba(176,62,104,.5));animation:settle .9s cubic-bezier(.2,.8,.3,1) both}
+#splash text{font:italic 500 112px "Bodoni Moda",Didot,Georgia,serif;fill:#fff}
+#splash path{stroke:#fff;stroke-width:2.6;stroke-linecap:round;fill:none;stroke-dasharray:130;animation:drawbar .8s ease-out .25s both}
+#splash p{margin:0}
+#splash .word{font:italic 500 40px/1.1 "Bodoni Moda",Didot,Georgia,serif;margin-top:14px;color:#7c1f42;animation:settle .8s ease-out .35s both}
+#splash .by{font-size:15px;font-weight:600;margin-top:8px;color:#7c1f42;animation:settle .8s ease-out .6s both}
+#splash i{width:132px;height:3px;border-radius:3px;margin-top:26px;background:linear-gradient(#fff,#fff) 0 0/0 100% no-repeat rgba(255,255,255,.4);animation:loadbar 1.5s ease-in-out .2s forwards}
+@keyframes splashout{to{opacity:0;visibility:hidden}}
+@keyframes settle{from{opacity:0;transform:translateY(10px)}}
+@keyframes drawbar{from{stroke-dashoffset:130}to{stroke-dashoffset:0}}
+@keyframes loadbar{to{background-size:100% 100%}}
+@media (prefers-reduced-motion:reduce){#splash svg,#splash p,#splash path{animation:none}}
+.credit{text-align:center;margin-top:36px!important;font:italic 500 17px "Bodoni Moda",Didot,Georgia,serif;color:var(--soft)}
 /* Closing a pop-up hands focus back to the purse, so no box around it. With a keyboard, the bar glows gold instead. */
 .bagwrap:focus,.bagwrap:focus-visible{outline:none}
 @media (hover:hover){.bagwrap:focus-visible+#tube{box-shadow:0 0 0 3px rgba(201,150,63,.45)}}
@@ -284,6 +298,13 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
 @media (prefers-reduced-motion:reduce){#fill{transition:none}}
 </style>
 
+<!-- Opening screen. It fades by itself with CSS, so it can never get stuck. -->
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 120 150"><g class="bars"><path d="M63.5 12L43.5 138"/><path d="M76.5 12L56.5 138"/></g><text x="59" y="107" text-anchor="middle">S</text></svg>
+  <p class="word">Purse</p>
+  <p class="by">by TK Saccoh</p>
+  <i></i>
+</div>
 <main>
   <p id="warn" hidden>This browser isn't saving your entries. Turn off private browsing, then reopen Purse.</p>
 
@@ -540,6 +561,7 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
       <button class="plain" id="mkbackup">Copy backup</button>
       <button class="plain" id="restore">Restore this backup</button>
     </div>
+    <p class="credit">Purse, by TK Saccoh</p>
   </section>
 </main>
 
