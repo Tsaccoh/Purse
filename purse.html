@@ -193,11 +193,16 @@ nav button{font-size:15px}
 .front svg{width:100%;height:auto}
 /* Blush satin inside, darker toward the opening. */
 .lining{background:linear-gradient(#8d4a55,#d99aa0 38%,#f3cfc9 70%)}
-.lining.back{background:linear-gradient(#f6d9d3,#e2a9ab);transform:translateZ(-1px)}
+.lining.back{background:linear-gradient(#a8917b,#dccbb7 60%,#bda68e);transform:translateZ(-1px)}
 .lining.pocket{background:none}
+.edge{visibility:hidden}
+.flap.up .edge{visibility:visible;transition:visibility 0s .36s}
+/* The raised flap drops a soft shadow onto the bag below it. */
+.flapbox::before{content:"";position:absolute;left:8%;right:8%;top:4%;height:26%;border-radius:50%;background:rgba(50,28,16,.35);filter:blur(14px);opacity:0;animation:cast .5s ease-out .2s forwards}
+@keyframes cast{to{opacity:1}}
 .slip{position:absolute;background:#fffaf3;border:1px solid #c9963f;border-radius:10px;box-shadow:0 -2px 8px rgba(70,25,20,.35);text-align:center;padding-top:10px;transition:transform .42s cubic-bezier(.2,.8,.3,1) .3s}
 .slip.out{transform:translateY(var(--lift))}
-.slip span{font-family:"Great Vibes","Snell Roundhand",cursive;font-size:26px;line-height:1.1;color:#5b0f2e}
+.slip span{font-family:"Great Vibes","Snell Roundhand",cursive;font-size:34px;line-height:1.1;color:#5b0f2e}
 #add{background:#fffaf3;border-top:1px solid #c9963f}
 #addt{font-family:"Great Vibes","Snell Roundhand",cursive;font-weight:400;font-size:34px;color:#5b0f2e}
 #add.frompurse[open]{animation:none}
@@ -323,7 +328,7 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
     <p class="sr" id="weekline"></p>
     <div class="bagrow">
     <div class="bagwrap">
-      <button type="button" id="open" aria-label="Log spending"></button>
+      <button type="button" id="open" aria-label="Log Spending"></button>
       <button type="button" class="plus" id="bagadd"><b aria-hidden="true">+</b><span>Add your bag photo</span></button>
       <svg viewBox="36 18 248 172" role="img" aria-labelledby="bagt">
         <title id="bagt">Money left this week</title>
@@ -356,7 +361,7 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
           <linearGradient id="gold" x1=".1" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#f3dfae"/><stop offset=".3" stop-color="#d8b46c"/><stop offset=".5" stop-color="#ecd294"/><stop offset=".75" stop-color="#c79a4e"/><stop offset="1" stop-color="#a87a35"/></linearGradient>
           <filter id="seat" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="1.5"/></filter>
         </defs>
-        <g id="clasp"><ellipse cx="161.2" cy="91.8" rx="37.5" ry="21" fill="#4a2410" opacity=".5" filter="url(#seat)"/>
+        <g id="claspall"><g id="clasp"><ellipse cx="161.2" cy="91.8" rx="37.5" ry="21" fill="#4a2410" opacity=".5" filter="url(#seat)"/>
         <ellipse cx="160" cy="89.5" rx="36" ry="19.5" fill="#9a6d2c"/>
         <ellipse cx="160" cy="89.5" rx="36" ry="19.5" fill="none" stroke="#b98a3d" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 3.1"/>
         <ellipse cx="159.6" cy="89" rx="36" ry="19.5" fill="none" stroke="#f6e3b4" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0 3.1"/>
@@ -375,7 +380,7 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
         <!-- The number is dark where there's gold behind it and pale gold where there's enamel. -->
         <g clip-path="url(#goldleft)"><text id="left" x="160" y="98" text-anchor="middle" fill="#4a1a0c" font-family="'Great Vibes', 'Snell Roundhand', cursive" font-size="27" style="filter:drop-shadow(0 .7px 0 rgba(255,244,212,.75))"></text></g>
         <g clip-path="url(#goldgone)" aria-hidden="true"><text id="left2" x="160" y="98" text-anchor="middle" fill="#fbe6b6" font-family="'Great Vibes', 'Snell Roundhand', cursive" font-size="27"></text></g>
-        <text id="leftlab" x="160" y="98" display="none"></text>
+        <text id="leftlab" x="160" y="98" display="none"></text></g>
       </svg>
       <template><!-- The pink shoulder bag, put away. -->
       <svg viewBox="0 0 320 250">
@@ -576,7 +581,7 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
 
 <dialog id="add" aria-labelledby="addt">
   <form id="addform">
-    <div class="top"><h2 id="addt" style="margin:0">Log spending</h2><button type="button" class="x" id="close" aria-label="Close">×</button></div>
+    <div class="top"><h2 id="addt" style="margin:0">Log Spending</h2><button type="button" class="x" id="close" aria-label="Close">×</button></div>
     <div class="big"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off" aria-label="Amount" placeholder="0" required></div>
     <div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
     <div class="two">
@@ -915,7 +920,7 @@ function rWait(){$("savedamt").textContent=money(S.saved||0);
   wl.append(el("button",{cls:"plus",type:"button","aria-label":"Add a new wish","aria-haspopup":"dialog",on:{click:function(){$("wishdlg").showModal();$("wname").focus()}}},
     el("b",{text:"+","aria-hidden":"true"}),el("span",{text:"New wish"})));
   if(!S.cart.some(function(x){return!x.q}))box.append(el("p",{cls:"empty",text:"Nothing waiting. Ready to buy a wish? Start its 48 hours first."}));
-  /* q marks a wait started from Log spending: those show on Today, wishes show here. */
+  /* q marks a wait started from Log Spending: those show on Today, wishes show here. */
   $("holds").replaceChildren();$("holdwrap").hidden=!S.cart.some(function(x){return x.q});
   S.cart.forEach(function(it){var ready=readyAt(it),dream=it.s==="dream",ok=!dream&&now>=ready;
     var box=it.q?$("holds"):$("cart");
@@ -1292,6 +1297,34 @@ $("quizset").addEventListener("change",function(){S.quiz=this.value;save()});
 /* Tap the purse to log. The flap lifts to show the lining, stays open while you log, then folds shut. */
 var flapBox=null,flapBusy=false,ratio={};
 function bagRatio(fn){if(ratio.k===S.ph.length)return fn(ratio.v);var im=new Image();im.onload=function(){ratio={k:S.ph.length,v:im.width/im.height};fn(ratio.v)};im.onerror=function(){fn(0)};im.src=S.ph}
+function satin(L,T,W,H,w,h){
+  var P=function(x,y){return(L+x*W).toFixed(1)+" "+(T+y*H).toFixed(1)},open='<svg viewBox="0 0 '+w+" "+h+'" width="'+w+'" height="'+h+'" style="display:block">',folds="";
+  /* No pleats: a few broad, blurred swells keep the cloth from lying flat. */
+  [[.24,.17,.13,.09,"#ffe6e0",.38],[.7,.2,.16,.1,"#ffe6e0",.32],[.47,.4,.12,.09,"#ffe6e0",.2],[.38,.29,.1,.07,"#4a3526",.22],[.84,.12,.09,.08,"#4a3526",.2],[.12,.24,.08,.08,"#4a3526",.2],[.6,.44,.1,.07,"#4a3526",.24]].forEach(function(b){
+    var c=P(b[0],b[1]).split(" ");folds+='<ellipse cx="'+c[0]+'" cy="'+c[1]+'" rx="'+W*b[2]+'" ry="'+H*b[3]+'" fill="'+b[4]+'" opacity="'+b[5]+'"/>'});
+  /* Suede: no pattern, just a fine nap of dark and light flecks. */
+  var grain=function(id,seed,rgb,cut){return'<filter id="'+id+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="'+seed+'"/><feColorMatrix values="0 0 0 0 '+rgb[0]+" 0 0 0 0 "+rgb[1]+" 0 0 0 0 "+rgb[2]+" 1.9 0 0 0 "+cut+'"/></filter>'};
+  var wall=open+'<defs><linearGradient id="inG" gradientUnits="userSpaceOnUse" x1="0" y1="'+T+'" x2="0" y2="'+(T+H*.7)+'"><stop offset="0" stop-color="#9c8570"/><stop offset=".12" stop-color="#cdb9a3"/><stop offset=".36" stop-color="#dccbb7"/><stop offset=".66" stop-color="#a58d76"/><stop offset="1" stop-color="#4d3a2c"/></linearGradient>'+
+    '<linearGradient id="inE" gradientUnits="userSpaceOnUse" x1="'+L+'" y1="0" x2="'+(L+W)+'" y2="0"><stop offset="0" stop-color="#2a1a10" stop-opacity=".75"/><stop offset=".16" stop-color="#2a1a10" stop-opacity="0"/><stop offset=".84" stop-color="#2a1a10" stop-opacity="0"/><stop offset="1" stop-color="#2a1a10" stop-opacity=".75"/></linearGradient>'+
+    '<linearGradient id="inT" gradientUnits="userSpaceOnUse" x1="0" y1="'+T+'" x2="0" y2="'+(T+H*.16)+'"><stop offset="0" stop-color="#2a1a10" stop-opacity=".6"/><stop offset="1" stop-color="#2a1a10" stop-opacity="0"/></linearGradient>'+
+    '<filter id="inB" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="'+(W*.035).toFixed(1)+'"/></filter>'+grain("inD",4,[.24,.16,.1],-.78)+grain("inL",11,[1,.97,.92],-.86)+"</defs>"+
+    '<rect width="'+w+'" height="'+h+'" fill="url(#inG)"/><g filter="url(#inB)">'+folds+"</g>"+
+    '<rect width="'+w+'" height="'+h+'" filter="url(#inD)" opacity=".7"/><rect width="'+w+'" height="'+h+'" filter="url(#inL)" opacity=".6"/>'+
+    '<rect width="'+w+'" height="'+h+'" fill="url(#inE)"/><rect width="'+w+'" height="'+h+'" fill="url(#inT)"/></svg>';
+  var v="M"+P(-.02,.312)+"L"+P(.51,.695)+"L"+P(1.02,.312);
+  var lip=open+'<defs><filter id="inC" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="'+(W*.016).toFixed(1)+'"/></filter></defs><g fill="none" stroke-linejoin="round">'+
+    '<path d="'+v+'" stroke="#24050e" stroke-opacity=".75" stroke-width="'+W*.075+'" filter="url(#inC)"/><path d="'+v+'" stroke="#7d6248" stroke-width="'+W*.034+'"/><path d="'+v+'" stroke="#dcc7ac" stroke-width="'+W*.022+'"/>'+
+    '<path d="'+v+'" stroke="#fff1ec" stroke-opacity=".7" stroke-width="'+W*.004+'" transform="translate(0 '+(-W*.009).toFixed(1)+')"/></g></svg>';
+  /* Underside of the flap: a bound hem, the gold beads wrapping around from the front, and light falling across it. */
+  var o="M"+P(0,0)+"L"+P(1,0)+"L"+P(1,.325)+"L"+P(.51,.695)+"L"+P(0,.325)+"Z",hem="M"+P(0,0)+"L"+P(0,.325)+"L"+P(.51,.695)+"L"+P(1,.325)+"L"+P(1,0);
+  var under=open+'<defs><linearGradient id="unG" gradientUnits="userSpaceOnUse" x1="0" y1="'+T+'" x2="0" y2="'+(T+H*.7)+'"><stop offset="0" stop-color="#8a735d"/><stop offset=".3" stop-color="#c9b49d"/><stop offset=".75" stop-color="#e6d8c6"/><stop offset="1" stop-color="#cbb59c"/></linearGradient>'+
+    '<radialGradient id="unL" gradientUnits="userSpaceOnUse" cx="'+(L+W*.36)+'" cy="'+(T+H*.34)+'" r="'+W*.42+'"><stop offset="0" stop-color="#fffaf0" stop-opacity=".55"/><stop offset="1" stop-color="#fffaf0" stop-opacity="0"/></radialGradient>'+
+    '<filter id="unB" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="'+(W*.013).toFixed(1)+'"/></filter></defs>'+
+    '<path d="'+o+'" fill="url(#unG)"/><path d="'+o+'" fill="url(#unL)"/><g fill="none" stroke-linejoin="round" stroke-linecap="round">'+
+    '<path d="'+hem+'" stroke="#4a3526" stroke-opacity=".42" stroke-width="'+W*.07+'" filter="url(#unB)"/>'+
+    '<path d="'+hem+'" stroke="#b09a82" stroke-width="'+W*.04+'"/><path d="'+hem+'" stroke="#e9dccb" stroke-width="'+W*.035+'"/><path d="'+hem+'" stroke="#d2bea7" stroke-width="'+W*.018+'"/>'+
+    '<path d="'+hem+'" stroke="#a87f42" stroke-width="'+W*.0095+'"/><path d="'+hem+'" stroke="#dcb870" stroke-width="'+W*.0078+'" stroke-dasharray="0 '+W*.0086+'"/><path d="'+hem+'" stroke="#fdf0cf" stroke-width="'+W*.003+'" stroke-dasharray="0 '+W*.0086+'"/></g></svg>';
+  return{wall:wall,lip:lip,back:under}}
 function openFlap(done){
   if(flapBox||S.cut!==1||matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
   bagRatio(function(r){if(r<1.3||r>2.3)return done(); /* only envelope-shaped bags have a flap to lift */
@@ -1302,10 +1335,15 @@ function openFlap(done){
     [inside,back,front].forEach(function(n){n.style.clipPath=clip;n.style.webkitClipPath=clip});
     flap.style.transformOrigin="50% "+T.toFixed(1)+"px";
     /* A cream card waits in the pocket, slides up, and becomes the form. */
-    var slip=el("div",{cls:"slip"},el("span",{text:"Spending"})),pocket=el("div",{cls:"lining pocket"},slip);
+    var slip=el("div",{cls:"slip"},el("span",{text:"Log Spending"})),pocket=el("div",{cls:"lining pocket"},slip);
     pocket.style.clipPath=clip;pocket.style.webkitClipPath=clip;
-    slip.style.cssText="left:"+(L+W*.17)+"px;top:"+(T+H*.74)+"px;width:"+W*.66+"px;height:"+H*.8+"px";slip.style.setProperty("--lift",(-H*.68)+"px");
-    flapBox=el("div",{cls:"flapbox","aria-hidden":"true"},inside,pocket,flap);flapBox.style.perspectiveOrigin="50% "+(T+H/2).toFixed(1)+"px";
+    slip.style.cssText="left:"+(L+W*.06)+"px;top:"+(T+H*.74)+"px;width:"+W*.88+"px;height:"+H*.8+"px";slip.style.setProperty("--lift",(-H*.68)+"px");
+    /* The lining is draped satin that darkens as it goes down into the bag; the front edge sits over the card. */
+    var lip=el("div",{cls:"lining pocket"}),parts2=satin(L,T,W,H,w.clientWidth,w.clientHeight);lip.style.clipPath=clip;lip.style.webkitClipPath=clip;
+    inside.innerHTML=parts2.wall;lip.innerHTML=parts2.lip;back.innerHTML=parts2.back;
+    /* Two darker copies stacked behind it read as the flap's thickness once it tips back. */
+    [2.4,1.2].forEach(function(z,i){var e=el("div",{cls:"lining edge"});e.style.clipPath=clip;e.style.webkitClipPath=clip;e.style.background=i?"#a3753a":"#5c4226";e.style.transform="translateZ("+z+"px)";flap.prepend(e)});
+    flapBox=el("div",{cls:"flapbox","aria-hidden":"true"},inside,pocket,lip,flap);flapBox.style.perspectiveOrigin="50% "+(T+H/2).toFixed(1)+"px";
     w.append(flapBox);flap.getBoundingClientRect();flap.classList.add("up");slip.classList.add("out");setTimeout(done,740)})}
 function fromPurse(){var n=flapBox&&flapBox.querySelector(".slip"),d=$("add");if(!n||!d.animate)return;
   d.classList.add("frompurse");var a=n.getBoundingClientRect(),b=d.getBoundingClientRect();n.style.visibility="hidden";
