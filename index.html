@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Purse</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3e4ec">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Purse">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+</head>
+<body style="margin:0;background:#f3e4ec">
+<p id="msg" style="font:16px/1.5 system-ui,sans-serif;color:#2b0d1c;padding:24px"></p>
+<script>
+/* The app itself lives in purse.html. This page wraps it, so an update only means replacing that one file. */
+(function(){
+  var head = document.head.innerHTML;
+  fetch("purse.html", {cache: "no-cache"}).then(function(r){
+    if (!r.ok) throw new Error(r.status);
+    return r.text();
+  }).then(function(app){
+    document.open();
+    document.write("<!doctype html><html lang=\"en\"><head>" + head + "</head><body>" + app + "</body></html>");
+    document.close();
+  }).catch(function(){
+    document.getElementById("msg").textContent = "Purse couldn't open. Check your connection, and make sure purse.html is in the same folder as this page.";
+  });
+})();
+</script>
+</body>
+</html>
