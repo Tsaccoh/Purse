@@ -121,6 +121,15 @@ nav button{font-size:15px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .split>div+div{border-left:1.5px solid rgba(38,48,10,.25);padding-left:16px}
 #v-back .tick{font-size:15px;font-weight:600;margin-top:4px}
+#backnote{display:flex;justify-content:center;gap:16px;margin:6px 0 14px}#backnote:empty{display:none}
+#rptdlg .rptin{padding:20px}#rptdlg h2{margin:0 0 12px}
+.rptdates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.rptdates input,#rptwhen{width:100%;min-width:0}
+.rpt{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:15px;font-variant-numeric:tabular-nums}
+.rpt th,.rpt td{padding:8px 8px 8px 0;border-bottom:1px solid rgba(128,90,105,.3);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.rpt .r{text-align:right;padding-right:0;white-space:nowrap}.rpt tfoot th{font-weight:800}
+.rptcap{font-weight:700;margin:14px 0 8px}
+#printarea{display:none}
+@media print{body>*:not(#printarea){display:none!important}#printarea{display:block;color:#000;background:#fff;padding:0}#printarea h1{font-size:24px;margin:0}html,body{background:#fff!important}}
 #perday{text-align:center;margin:0 0 4px;font-weight:700;font-size:18px}
 #tabline{text-align:center;margin:0 0 16px;font-weight:600}
 .checkrow{align-items:center}.checkrow .amt{width:120px;flex:none}
@@ -704,6 +713,19 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
     <button class="primary" id="outsave"></button>
   </form>
 </dialog>
+
+<dialog id="rptdlg" aria-labelledby="rptt">
+  <div class="top"><h2 id="rptt" style="margin:0">Your report</h2><button type="button" class="x" id="rptclose" aria-label="Close">×</button></div>
+  <select id="rptwhen" aria-label="Which dates">
+    <option value="week">This week</option><option value="lastweek">Last week</option><option value="month">This month</option>
+    <option value="lastmonth">Last month</option><option value="all">Everything</option><option value="custom">Pick dates</option>
+  </select>
+  <div class="rptdates"><input type="date" id="rpta" aria-label="From"><input type="date" id="rptb" aria-label="To"></div>
+  <div class="btns" style="margin-bottom:6px"><button class="plain" type="button" id="rptcopy">Copy table</button><button class="plain" type="button" id="rptprint">Print or save PDF</button></div>
+  <div id="rptout"></div>
+  <p class="soft">Bills you ticked off aren't in here, just what you logged.</p>
+</dialog>
+<div id="printarea"></div>
 
 <script>
 (function(){
@@ -1644,9 +1666,37 @@ function rCheck(){var box=$("checkin"),w=week(),dow=(new Date().getDay()+6)%7,a=
 /* Everything lives on this device, so ask for a backup copy once a month. */
 function rBackup(){var box=$("backnote"),t=iso(new Date()),last=S.backed||S.start||t;box.replaceChildren();if(S.backed&&addDays(last,30)>t)return;if(!S.backed&&addDays(last,3)>t)return;
   if(S.backlater&&S.backlater>t)return;
-  box.append(el("article",{cls:"recap"},el("p",{cls:"script",text:"Save a copy"}),el("p",{text:"Everything in here lives only on this device. Copy it and paste it into Notes."}),
-    el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Copy it",on:{click:function(){$("swcopy").click()}}}),
-      el("button",{cls:"plain",type:"button",text:"Next week",on:{click:function(){S.backlater=addDays(t,7);save();render()}}}))))}
+  box.append(el("button",{cls:"tiny",type:"button",text:"Time to back up Purse",on:{click:function(){$("swdlg").showModal()}}}),
+    el("button",{cls:"tiny",type:"button",text:"Later","aria-label":"Remind me to back up next week",on:{click:function(){S.backlater=addDays(t,7);save();render()}}}))}
+/* A report: everything logged between two dates, as a table to copy or print. */
+function rptRange(){var t=iso(new Date()),w=week(),d=new Date(),v=$("rptwhen").value,first=function(n){return iso(new Date(d.getFullYear(),d.getMonth()+n,1))},all=S.log.map(function(e){return e.d}).sort();
+  var r=v==="week"?[w.a,w.b]:v==="lastweek"?[addDays(w.a,-7),addDays(w.a,-1)]:v==="month"?[first(0),addDays(first(1),-1)]:v==="lastmonth"?[first(-1),addDays(first(0),-1)]:v==="all"?[all[0]||t,all[all.length-1]||t]:null;
+  if(r){$("rpta").value=r[0];$("rptb").value=r[1]}}
+function rptRows(){var a=$("rpta").value,b=$("rptb").value;if(a&&b&&b<a){var s=a;a=b;b=s}
+  var L=S.log.filter(function(e){return(!a||e.d>=a)&&(!b||e.d<=b)}).slice().sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0}),by={};
+  L.forEach(function(e){var n=cat(e.c).n;by[n]=r2((by[n]||0)+e.a)});
+  return{L:L,by:Object.keys(by).map(function(n){return[n,by[n]]}).sort(function(x,y){return y[1]-x[1]}),a:a,b:b,tot:r2(sum(L))}}
+function usd2(n){return"$"+n.toFixed(2)}
+function rptTable(r){var cell=function(t,v,c){return el(t,{cls:c||"",text:v})},box=el("div");
+  box.append(el("p",{cls:"rptcap",text:r.a&&r.b?longDay(r.a)+" to "+longDay(r.b)+", "+r.b.slice(0,4):"Everything logged"}));
+  if(!r.L.length){box.append(el("p",{cls:"empty",text:"Nothing logged in these dates."}));return box}
+  var b1=el("tbody"),b2=el("tbody");
+  r.L.forEach(function(e){b1.append(el("tr",{},cell("td",Number(e.d.slice(5,7))+"/"+Number(e.d.slice(8))),cell("td",e.n?e.n+" ("+cat(e.c).n+")":cat(e.c).n),cell("td",usd2(e.a),"r")))});
+  r.by.forEach(function(x){b2.append(el("tr",{},cell("td",x[0]),cell("td",usd2(x[1]),"r")))});
+  box.append(el("table",{cls:"rpt"},el("thead",{},el("tr",{},cell("th","Date"),cell("th","What"),cell("th","Amount","r"))),b1),
+    el("table",{cls:"rpt"},el("thead",{},el("tr",{},cell("th","Category"),cell("th","Total","r"))),b2,el("tfoot",{},el("tr",{},cell("th","Everything"),cell("th",usd2(r.tot),"r")))));
+  return box}
+function drawRpt(){$("rptout").replaceChildren(rptTable(rptRows()))}
+$("rptwhen").addEventListener("change",function(){rptRange();drawRpt()});
+["rpta","rptb"].forEach(function(id){$(id).addEventListener("change",function(){$("rptwhen").value="custom";drawRpt()})});
+$("rptclose").addEventListener("click",function(){$("rptdlg").close()});
+$("rptcopy").addEventListener("click",function(){var r=rptRows(),t=["Date\tWhat\tCategory\tAmount"].concat(r.L.map(function(e){return[e.d,e.n||cat(e.c).n,cat(e.c).n,e.a.toFixed(2)].join("\t")}),["","Category\tTotal"],r.by.map(function(x){return x[0]+"\t"+x[1].toFixed(2)}),["Everything\t"+r.tot.toFixed(2)]).join("\n");
+  var ok=function(){toast("Table copied")},older=function(){var a=el("textarea",{value:t,readOnly:true});a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;min-height:0;opacity:0";$("rptdlg").append(a);a.focus();a.setSelectionRange(0,t.length);
+    var did=false;try{did=document.execCommand("copy")}catch(e){}a.remove();toast(did?"Table copied":"Copying is blocked here. Try Print instead.")};
+  try{if(window.ClipboardItem&&navigator.clipboard.write)navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([t],{type:"text/plain"}),"text/html":new Blob([rptTable(r).innerHTML],{type:"text/html"})})]).then(ok,older);
+    else navigator.clipboard.writeText(t).then(ok,older)}catch(e){older()}});
+$("rptprint").addEventListener("click",function(){var p=$("printarea");p.replaceChildren(el("h1",{text:"Purse"}),rptTable(rptRows()));window.print()});
+(function(){var h=document.querySelector('[data-m="hist"]');if(h)h.prepend(el("button",{cls:"plain",type:"button",text:"Make a report",style:"margin-bottom:14px",on:{click:function(){$("rptwhen").value="month";rptRange();drawRpt();$("rptdlg").showModal()}}}))})();
 function longDay(s){return fromIso(s).toLocaleDateString("en-US",{month:"long",day:"numeric"})}
 /* The tab, in small print under the purse, with the day it'd be paid off. */
 function rTab(){var c=S.carry,x=ledger().now,e=$("tabline"),t="",today=iso(new Date());
