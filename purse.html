@@ -136,6 +136,9 @@ nav button{font-size:15px}
 .farerow button{padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-color:#c9963f}.farerow b{font-size:20px}
 #farebox p{margin:10px 0 6px;font-size:15px}#fareway{width:100%}.tallyline{display:flex;justify-content:space-between;margin:14px 0 6px;font-weight:700}
 .recbtns{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0 16px}
+.fates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 16px}.fates.one{grid-template-columns:1fr}
+.fate{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border:1.5px solid #c9963f;border-radius:16px;text-align:center}
+.fate b{font:800 34px/1.1 "Bricolage Grotesque",system-ui,sans-serif}.fate small{font-size:15px;font-weight:700}.fate small:last-child{margin-top:6px;font-weight:500}
 .recap .tabhead{margin:14px 0 2px;padding-top:12px;border-top:1px solid #e6cf9c;font-weight:800;text-align:left}
 /* Sharp gold arrows, with the week's name and dates between them. */
 .arrow{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:0;background:none;cursor:pointer}
@@ -1684,11 +1687,10 @@ function ahead(spent){var c=S.carry,x=ledger().now,base=S.limits.week;if(!c.on||
 function nextCard(a,b,shut){var w=week(),spent=pot(w.a,w.b),lim=jarFor(w.a),stop=ahead(spent),all=ahead(Math.max(spent,lim));
   var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
   var card=el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close next week",on:{click:shut}}),el("p",{cls:"script",text:"Next Week"}));
-  /* Shows the math: a full purse, minus the payback, and what's still owed after it. */
-  var show=function(t,p){card.append(el("p",{cls:"tabhead",text:t}));
-    if(p.owe)card.append(line("Owed at the start",money(p.owe)),line("Full purse",money(S.limits.week)),line("Pays back","\u2212"+money(p.cut)));
-    card.append(line("Your purse",money(p.lim)),line("Still owed after",money(r2(p.owe-(p.cut||0)))))};
-  if(spent<lim){show("If you use all "+money(r2(lim-spent))+" left this week",all);show("If you stop spending now",stop)}else show("Where you stand",stop);
+  /* Two simple outcomes side by side: next week's purse, and what's still owed. */
+  var show=function(t,p){var o=r2(p.owe-(p.cut||0));return el("div",{cls:"fate"},el("small",{text:t}),el("b",{text:money(p.lim)}),el("span",{text:"next week"}),el("small",{text:o>0?"You still owe "+money(o):"You owe nothing"}))};
+  if(spent<lim)card.append(el("p",{text:"You have "+money(r2(lim-spent))+" left this week."}),el("div",{cls:"fates"},show("Spend it all",all),show(spent?"Spend no more":"Spend nothing",stop)));
+  else card.append(el("div",{cls:"fates one"},show("As of now",stop)));
   if(S.outings.some(function(o){return!o.done&&o.d>=a&&o.d<=b})||S.once.some(function(x){return!x.done&&x.due&&x.due>=a&&x.due<=b}))card.append(el("p",{cls:"tabhead",text:"Coming up"}));
   S.outings.filter(function(o){return!o.done&&o.d>=a&&o.d<=b}).forEach(function(o){card.append(line(o.n+", "+day(o.d),money(parts(o.i))))});
   S.once.filter(function(x){return!x.done&&x.due&&x.due>=a&&x.due<=b}).forEach(function(x){card.append(line(x.n+", due "+day(x.due),money(x.a)))});
