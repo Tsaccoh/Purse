@@ -136,6 +136,10 @@ nav button{font-size:15px}
 .farerow button{padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-color:#c9963f}.farerow b{font-size:20px}
 #farebox p{margin:10px 0 6px;font-size:15px}#fareway{width:100%}.tallyline{display:flex;justify-content:space-between;margin:14px 0 6px;font-weight:700}
 .recbtns{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0 16px}
+.whatif{text-align:center;font-weight:700;font-size:18px;margin:6px 0 4px}
+.recap input[type=range]{width:100%;min-height:44px;margin:0;accent-color:#9c233f}
+.recap input[type=range]{border:0;padding:0;background:none}.recap input[type=range]:focus{outline:none}.recap input[type=range]:focus-visible{outline:2px solid #c9963f;outline-offset:2px;border-radius:12px}
+.ends{position:relative;display:flex;justify-content:space-between;font-size:14px;font-weight:600}.ends .mid{position:absolute;transform:translateX(-50%);white-space:nowrap}.fate.bad{border-color:#9c233f}.fate.bad small:first-child{color:#9c233f}
 .fates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 16px}.fates.one{grid-template-columns:1fr}
 .fate{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border:1.5px solid #c9963f;border-radius:16px;text-align:center}
 .fate b{font:800 34px/1.1 "Bricolage Grotesque",system-ui,sans-serif}.fate small{font-size:15px;font-weight:700}.fate small:last-child{margin-top:6px;font-weight:500}
@@ -1684,13 +1688,19 @@ function ahead(spent){var c=S.carry,x=ledger().now,base=S.limits.week;if(!c.on||
   var hard=x.hard;if(owe>=c.bad)hard=true;if(owe<=c.hard)hard=false;
   var cut=addDays(x.a,7)>=c.pay?Math.min(owe,hard?c.hard:c.easy,base):0;return{lim:r2(base-cut),owe:owe,cut:cut,hard:hard&&cut>0}}
 /* A forecast that moves with every purchase this week: the best case, the likely case, and what's already on the calendar. */
+var whatIf=null;
 function nextCard(a,b,shut){var w=week(),spent=pot(w.a,w.b),lim=jarFor(w.a),stop=ahead(spent),all=ahead(Math.max(spent,lim));
   var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
   var card=el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close next week",on:{click:shut}}),el("p",{cls:"script",text:"Next Week"}));
   /* Two simple outcomes side by side: next week's purse, and what's still owed. */
-  var show=function(t,p){var o=r2(p.owe-(p.cut||0));return el("div",{cls:"fate"},el("small",{text:t}),el("b",{text:money(p.lim)}),el("span",{text:"next week"}),el("small",{text:o>0?"You still owe "+money(o):"You owe nothing"}))};
-  if(spent<lim)card.append(el("p",{text:"You have "+money(r2(lim-spent))+" left this week."}),el("div",{cls:"fates"},show("Spend it all",all),show(spent?"Spend no more":"Spend nothing",stop)));
-  else card.append(el("div",{cls:"fates one"},show("As of now",stop)));
+  var show=function(t,p){var o=r2(p.owe-(p.cut||0));return el("div",{cls:"fate"},el("small",{text:t}),el("b",{text:money(p.lim)}),el("span",{text:"next week"}),el("small",{text:o>0?"Then you'd still owe "+money(o):"Then you'd owe nothing"}))};
+  /* One slider covers every case: nothing more, some of it, all of it, or over. */
+  var rest=r2(Math.max(0,lim-spent)),top=Math.ceil((rest+100)/10)*10,mid=el("span",{cls:"mid",text:rest?money(rest)+" left":""}),sl=el("input",{type:"range",min:"0",max:String(top),step:"1","aria-label":"How much more you spend this week"}),q=el("p",{cls:"whatif"}),out=el("div",{cls:"fates one"});
+  var play=function(){var v=Number(sl.value),over=r2(spent+v-lim),p=ahead(spent+v);whatIf=v;
+    q.textContent="If you spend "+(v?money(v)+(spent?" more":""):spent?"nothing more":"nothing")+" this week";
+    out.replaceChildren(show(p.hard?"Reset mode":over>0?money(over)+" over":over===0?"All of it":"You'd have "+money(over)+" left to pay your tab",p));out.firstChild.classList.toggle("bad",over>0)};
+  sl.value=String(Math.min(top,whatIf===null?Math.round(rest):whatIf));sl.addEventListener("input",play);play();
+  card.append(q,sl,el("div",{cls:"ends"},el("span",{text:"$0"}),mid,el("span",{text:money(top)})),out);mid.style.left=rest/top*100+"%";
   if(S.outings.some(function(o){return!o.done&&o.d>=a&&o.d<=b})||S.once.some(function(x){return!x.done&&x.due&&x.due>=a&&x.due<=b}))card.append(el("p",{cls:"tabhead",text:"Coming up"}));
   S.outings.filter(function(o){return!o.done&&o.d>=a&&o.d<=b}).forEach(function(o){card.append(line(o.n+", "+day(o.d),money(parts(o.i))))});
   S.once.filter(function(x){return!x.done&&x.due&&x.due>=a&&x.due<=b}).forEach(function(x){card.append(line(x.n+", due "+day(x.due),money(x.a)))});
