@@ -121,12 +121,31 @@ nav button{font-size:15px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .split>div+div{border-left:1.5px solid rgba(38,48,10,.25);padding-left:16px}
 #v-back .tick{font-size:15px;font-weight:600;margin-top:4px}
-.recbtns{display:flex;justify-content:center;gap:12px;margin:4px 0 16px}
-/* Cream pills with a gold rim and a thin inner line, like the recap card. The open one fills with gold. */
-.weekbtn{min-height:44px;padding:0 20px;border:1.5px solid #c9963f;border-radius:22px;background:#fffaf2;color:#4a1626;box-shadow:inset 0 0 0 3px #fffaf2,inset 0 0 0 4px #e6cf9c;font:700 15px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
-.weekbtn[aria-expanded=true]{background:linear-gradient(160deg,#ecd9a0,#c9a052);box-shadow:none}
-.weekbtn:active{transform:scale(.96)}
-h1,h2,.script,.seg button,nav button{text-transform:capitalize}
+/* Log Spending order: what should happen most comes first, temptations sit lower, and big planned things are last. */
+#chips>*:has(input[value=metro]){order:1}#chips>*:has(input[value=groceries]){order:2}#chips>*:has(input[value=eating]){order:3}
+#chips>*:has(input[value=safe]){order:4}#chips>*:has(input[value=rides]){order:5}#chips>*:has(input[value=care]){order:6}
+#chips>*:has(input[value=health]){order:7}#chips>*:has(input[value=delivery]){order:8}#chips>*:has(input[value=amazon]){order:9}
+#chips>*:has(input[value=other]){order:10}#chips>*:has(input[value=big]){order:11}
+/* Metro hides what a bus ride doesn't need: the big amount, the note, the advice, and the wait. */
+#add.metro .big,#add.metro #note,#add.metro #tip,#add.metro #holdrow,#add.metro #addform>.primary,#farebox .fareseg{display:none}
+#add.metro.cust #addform>.primary{display:block}#add.metro.cust .fareseg{display:flex;margin-top:10px}#add.metro .two{grid-template-columns:1fr}
+.faretile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px;border:1.5px solid #c9963f;border-radius:14px;font-weight:600;cursor:text}
+.faretile input{width:100%;min-width:0;min-height:0;padding:0;border:0;background:none;color:inherit;font:700 20px/1.2 Figtree,system-ui,sans-serif;text-align:center}
+.faretile:focus-within{outline:3px solid #c9963f;outline-offset:1px}.faretile input:focus{outline:none}
+#farebox{margin:12px 0;grid-column:1/-1}.farerow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.farerow button{padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-color:#c9963f}.farerow b{font-size:20px}
+#farebox p{margin:10px 0 6px;font-size:15px}#fareway{width:100%}.tallyline{display:flex;justify-content:space-between;margin:14px 0 6px;font-weight:700}
+.recbtns{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0 16px}
+.recap .tabhead{margin:14px 0 2px;padding-top:12px;border-top:1px solid #e6cf9c;font-weight:800;text-align:left}
+/* Sharp gold arrows, with the week's name and dates between them. */
+.arrow{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:0;background:none;cursor:pointer}
+.arrow path{fill:none;stroke:#a87b2e;stroke-width:5;stroke-linejoin:miter;stroke-linecap:butt}
+.arrow:disabled{opacity:.28;cursor:default}.arrow:not(:disabled):active{transform:scale(.88)}
+.weekname{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:150px;height:44px;padding:0 6px;border:0;background:none;color:inherit;font:600 13px/1.1 "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
+.weekname b{font-size:18px;font-weight:700;line-height:1.1}
+h1,h2,.script,.seg button,nav button,button.primary,button.plain,button.tiny{text-transform:capitalize}
+/* Quiz answers and fare buttons keep their own wording. */
+#quizopts button{text-transform:none}
 /* Room for the gear and switch buttons, so they never sit on the first line. */
 #v-setup{padding-top:60px}
 #backnote{display:flex;justify-content:center;gap:16px;margin:6px 0 14px}#backnote:empty{display:none}
@@ -646,7 +665,7 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
       <input type="date" id="date" aria-label="Date" required>
     </div>
     <div id="tip" aria-live="polite"><span id="verdict"></span><p id="tipleft"></p><p id="tipwhy"></p><p id="tipall" class="soft"></p></div>
-    <button class="primary">Log it now</button>
+    <button class="primary">Log It Now</button>
     <div id="holdrow"><button type="button" class="plain" id="hold">Wait on it for</button>
       <select id="holdfor" aria-label="How long to wait"><option value="10">10 minutes</option><option value="60">1 hour</option><option value="1440">24 hours</option><option value="2880">48 hours</option></select></div>
   </form>
@@ -744,17 +763,18 @@ var CATS=[
   {id:"delivery",n:"DoorDash",i:"🥡",g:"week"},
   {id:"amazon",n:"Amazon",i:"📦",g:"week"},
   {id:"groceries",n:"Groceries",i:"🥬",g:"groceries"},
-  {id:"eating",n:"Eating out",i:"☕",g:"eating"},
-  {id:"care",n:"Personal care",i:"💅",g:"care"},
+  {id:"eating",n:"Eating Out",i:"☕",g:"eating"},
+  {id:"care",n:"Personal Care",i:"💅",g:"care"},
   {id:"health",n:"Health",i:"💊",g:"health"},
-  {id:"safe",n:"Safe ride home",i:"🌙",g:"cushion"},
-  {id:"big",n:"Big planned thing",i:"💎",g:"big"},
-  {id:"other",n:"Everything else",i:"✨",g:"cushion"}
+  {id:"metro",n:"Metro or Bus",i:"🚇",g:"metro"},
+  {id:"safe",n:"Safe Ride Home",i:"🌙",g:"cushion"},
+  {id:"big",n:"Big Planned Thing",i:"💎",g:"big"},
+  {id:"other",n:"Everything Else",i:"✨",g:"cushion"}
 ];
 var GROUPS=[
-  {id:"groceries",n:"Groceries"},{id:"eating",n:"Eating out and coffee"},
-  {id:"care",n:"Personal care"},{id:"health",n:"Health"},
-  {id:"cushion",n:"Cushion, safe rides, the rest"},{id:"big",n:"Big planned things"}
+  {id:"groceries",n:"Groceries"},{id:"eating",n:"Eating Out and Coffee"},
+  {id:"care",n:"Personal Care"},{id:"health",n:"Health"},{id:"metro",n:"Metro and Bus"},
+  {id:"cushion",n:"Cushion, Safe Rides, the Rest"},{id:"big",n:"Big Planned Things"}
 ];
 function r2(n){return Math.round(n*100)/100}
 /* Every limit but the weekly jar and the big pot can run by the week or the month. */
@@ -797,6 +817,8 @@ function upgrade(d){
   if(!Array.isArray(d.outings))d.outings=[];
   if(typeof d.limits.wish!=="number")d.limits.wish=0;
   if(typeof d.limits.big!=="number")d.limits.big=50;
+  if(typeof d.limits.metro!=="number")d.limits.metro=72;
+  if(!Array.isArray(d.fares)||(d.fares[0]===2.25&&d.fares[1]===3.15))d.fares=[4.5,6.3];
   var t=iso(new Date());if(!d.bigFrom)d.bigFrom=t<"2027-01-01"?"2027-01":t.slice(0,7);
   /* The tab counts from last week, and paying it back starts right away. Older saves had two practice weeks, so those are switched over once. */
   if(!d.carry)d.carry={on:true,from:addDays(week().a,-7),pay:week().a,easy:10,hard:30,bad:60};
@@ -804,7 +826,7 @@ function upgrade(d){
   return d;}
 var PARTS=[
   {id:"there",n:"Getting there",c:"rides"},
-  {id:"home",n:"Safe ride home",c:"safe"},
+  {id:"home",n:"Safe Ride Home",c:"safe"},
   {id:"ticket",n:"Tickets or cover",c:"other"},
   {id:"outfit",n:"Outfit, hair, nails",c:"other"},
   {id:"gift",n:"Gift",c:"other"},
@@ -911,7 +933,10 @@ $("toast").lastElementChild.addEventListener("click",function(){if(undo)undo();u
 
 function logRow(e){var c=cat(e.c);
   return el("div",{cls:"row"},el("span",{text:c.i,"aria-hidden":"true"}),
-    el("div",{cls:"grow"},el("span",{text:e.n||c.n}),el("small",{text:(e.n?c.n+", ":"")+day(e.d)})),
+    el("div",{cls:"grow"},el("span",{text:e.n||c.n}),el("small",{text:(e.n?c.n+", ":"")+day(e.d)+(e.c==="metro"?(e.r===2?", round trip":", one way"):"")}),
+      /* Plans change: a round trip can drop its ride back, and a one-way can gain one. */
+      e.c==="metro"?el("button",{cls:"tiny",type:"button",text:e.r===2?"Only Went One Way":"Add the Ride Back",on:{click:function(){
+        var was={a:e.a,r:e.r},two=e.r===2;e.a=r2(two?e.a/2:e.a*2);e.r=two?1:2;save();render();toast(two?"Changed to one way":"Changed to a round trip",function(){Object.assign(e,was)})}}}):null),
     el("span",{cls:"num",text:money(e.a)}),
     el("button",{cls:"x pen",type:"button",text:"\u270E\uFE0E","aria-label":"Edit "+(e.n||c.n)+" "+money(e.a),"aria-haspopup":"dialog",on:{click:function(){openEdit(e)}}}),
     el("button",{cls:"x",type:"button",text:"×","aria-label":"Delete "+(e.n||c.n)+" "+money(e.a),on:{click:function(){
@@ -1068,7 +1093,7 @@ function rMonth(){var n=new Date(),k=iso(n).slice(0,7),L=S.log.filter(function(e
   var wk=week();
   GROUPS.forEach(function(g){if(g.id==="big"){c.append(catRow(g.n,bigSpent(),bigPot()));return}
     if(period(g.id)==="week")c.append(catRow(g.n+", this week",sum(S.log.filter(function(e){return e.d>=wk.a&&e.d<=wk.b&&cat(e.c).g===g.id})),S.limits[g.id]));
-    else c.append(catRow(g.n,by(g.id),S.limits[g.id]))});
+    else c.append(catRow(g.id==="metro"?g.n+", "+rideCount(k)+" of "+PASS+" rides":g.n,by(g.id),S.limits[g.id]))});
   var b=$("bills"),pd=S.paid[k]||{};b.replaceChildren();
   S.bills.forEach(function(x){var m=billAmt(x,k);b.append(checkRow(x.n,m,m!==x.a?"Usually "+money(x.a):"",!!pd[x.id],function(v){S.paid[k]=S.paid[k]||{};S.paid[k][x.id]=v},null,function(){openBill(x,k)}))});
   var o=$("once");o.replaceChildren();
@@ -1103,6 +1128,7 @@ function rSetup(){$("quizset").value=S.quiz||"both";var l=$("limits");l.replaceC
     var row=editRow(g.n,S.limits[g.id],function(v){S.limits[g.id]=v}),p=el("select",{"aria-label":g.n+", how often it resets",style:"width:96px;flex:none;padding:0 8px"},el("option",{value:"week",text:"a week"}),el("option",{value:"month",text:"a month"}));
     p.value=period(g.id);p.addEventListener("change",function(){S.per=S.per||{};S.per[g.id]=p.value;save();render();toast(g.n+" resets every "+p.value)});
     row.lastElementChild.style.width="84px";row.append(p);l.append(row)});
+  [0,1].forEach(function(i){l.append(editRow(i?"Metro round trip, longer":"Metro round trip, usual",S.fares[i],function(v){S.fares[i]=v}))});
   var cr=$("carry"),cs=el("select",{"aria-label":"Carry over when I go over",style:"width:112px;flex:none"},el("option",{value:"on",text:"On"}),el("option",{value:"off",text:"Off"}));cr.replaceChildren();
   cs.value=S.carry.on?"on":"off";cs.addEventListener("change",function(){S.carry.on=cs.value==="on";save();render()});
   cr.append(el("div",{cls:"row"},el("span",{cls:"grow",text:"Keep a tab when I go over"}),cs));
@@ -1119,7 +1145,7 @@ function parts(o){return PARTS.reduce(function(t,p){return t+(o[p.id]||0)},0)}
 function fits(o){var d=fromIso(o.d),a=new Date(d);a.setDate(a.getDate()-(a.getDay()+6)%7);var b=new Date(a);b.setDate(b.getDate()+6);
   a=iso(a);b=iso(b);var mk=o.d.slice(0,7),out=[];
   var need=function(g){return PARTS.reduce(function(t,p){return t+(cat(p.c).g===g?(o.i[p.id]||0):0)},0)};
-  [["week","Rides"],["eating","Food and drinks"],["cushion","Everything else"]].forEach(function(x){
+  [["week","Rides"],["eating","Food and drinks"],["cushion","Everything Else"]].forEach(function(x){
     var g=x[0],n=need(g);if(!n)return;
     var wk=period(g)==="week",used=sum(S.log.filter(function(e){return cat(e.c).g===g&&(wk?e.d>=a&&e.d<=b:e.d.slice(0,7)===mk)}));
     var left=(g==="week"?jarFor(a):S.limits[g])-used;if(n>left+.004)out.push(x[1]+": "+money(n-Math.max(0,left))+" more than you have left "+(wk?"that week":"that month"));});
@@ -1145,7 +1171,7 @@ function rOut(){var box=$("outs");box.replaceChildren();
         el("button",{cls:"plain",type:"button",text:"I went, log it",on:{click:function(){openOut(o,true)}}})));}
     box.append(c);});}
 /* Trips: k is "go" or "dream". c holds costs, f holds where the money comes from, paid marks what's booked. */
-var COSTS=[{id:"travel",n:"Getting there",h:"#d6285a"},{id:"stay",n:"Place to stay",h:"#8fae3a"},{id:"spend",n:"Spending money",h:"#5b93cf"},{id:"extra",n:"Everything else",h:"#dd9a2b"}];
+var COSTS=[{id:"travel",n:"Getting there",h:"#d6285a"},{id:"stay",n:"Place to stay",h:"#8fae3a"},{id:"spend",n:"Spending money",h:"#5b93cf"},{id:"extra",n:"Everything Else",h:"#dd9a2b"}];
 var FROM=[{id:"budget",n:"Monthly budget"},{id:"patreon",n:"Patreon or extra money"},{id:"paycheck",n:"Paychecks"},{id:"savings",n:"Savings"},{id:"gift",n:"Gift or someone else"}];
 var tripKind="go",curTrip=null;
 function tot(list,o){return Math.round(list.reduce(function(t,x){return t+(o[x.id]||0)},0)*100)/100}
@@ -1323,15 +1349,16 @@ CATS.forEach(function(c,i){$("chips").append(el("label",{},el("input",{type:"rad
   el("span",{},el("b",{text:c.i,"aria-hidden":"true"}),el("span",{text:c.n,style:"all:unset"}))))});
 var fromCart=null;
 function openAdd(o){o=o||{};fromCart=o.cart||null;$("amt").value=o.a||"";$("note").value=o.n||"";$("date").value=iso(new Date());
-  var want=o.c||(o.cart?"other":"rides");$("holdrow").hidden=!!fromCart;holdPicked=false;document.querySelectorAll("#chips input").forEach(function(r){r.checked=r.value===want});
+  $("farebox").replaceChildren();$("add").classList.remove("cust");var want=o.c||(o.cart?"other":"metro");$("holdrow").hidden=!!fromCart;holdPicked=false;document.querySelectorAll("#chips input").forEach(function(r){r.checked=r.value===want});
   $("amt").setCustomValidity("");tip();$("add").showModal();if(!o.a)$("amt").focus();}
 
 /* What's left in a category, what related categories add up to, and whether this purchase makes sense. */
 var LABEL={week:"for rides, DoorDash, and Amazon this week",groceries:"for groceries this month",eating:"for eating out this month",
-  care:"for personal care this month",health:"for health this month",cushion:"in your cushion this month",big:"set aside for big things"};
+  care:"for personal care this month",health:"for health this month",cushion:"in your cushion this month",big:"set aside for big things",metro:"for Metro this month"};
 function around(d){var x=fromIso(d),a=new Date(x);a.setDate(a.getDate()-(a.getDay()+6)%7);var b=new Date(a);b.setDate(b.getDate()+6);
   return{a:iso(a),b:iso(b),m:d.slice(0,7),wk:7-(x.getDay()+6)%7,mo:new Date(x.getFullYear(),x.getMonth()+1,0).getDate()-x.getDate()+1}}
 function advise(c,a,left,t,count,waited){var after=left-a,days=period(cat(c).g)==="week"?t.wk:t.mo;
+  if(c==="metro")return["yes","Good choice","A car would've been a lot more."];
   if(c==="big")return after>=0?["yes","You planned for it",money(after)+" stays in the pot for next time."]:["maybe","Not all saved yet","It's "+money(after)+" more than you've set aside. Cover the rest with extra money, or push it back."];
   if((c==="delivery"||c==="amazon")&&!waited&&resetOn())return["no","Wait 24 hours","You're in reset mode, so DoorDash and Amazon wait a day first."];
   if(c==="safe")return["yes","Take it","Always. Getting home safe beats the budget, every time."];
@@ -1348,6 +1375,7 @@ function tip(){var r=document.querySelector("#chips input:checked"),c=r?r.value:
     d=$("date").value||iso(new Date()),t=around(d);
   var inW=function(e){return e.d>=t.a&&e.d<=t.b},inM=function(e){return e.d.slice(0,7)===t.m},wk=period(g)==="week",per=wk?inW:inM,lab=wk?LABEL[g].replace("this month","this week"):LABEL[g];
   var left=g==="big"?r2(bigPot()-bigSpent()):(g==="week"?jarFor(t.a):S.limits[g]||0)-sum(S.log.filter(function(e){return cat(e.c).g===g&&per(e)}));
+  fareBox(c);
   $("tipleft").textContent=g==="big"?money(Math.max(0,left))+" "+lab:left>=0?money(left)+" left "+lab:money(left)+" over "+lab;
   var tot=function(ids,f){return sum(S.log.filter(function(e){return ids.indexOf(e.c)>-1&&f(e)}))};
   $("tipall").textContent=c==="rides"||c==="safe"?"All rides, safe rides included: "+money(tot(["rides","safe"],inW))+" this week, "+money(tot(["rides","safe"],inM))+" this month"
@@ -1437,7 +1465,7 @@ var WORDS={fr:"dépenser=to spend;épargner=to save money;gaspiller=to waste;le 
 ["fr","en"].forEach(function(k){WORDS[k]=WORDS[k].split(";").map(function(p){return p.split("=")})});
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function needsQuiz(){if(S.quiz==="off")return false;var r=document.querySelector("#chips input:checked"),c=r?r.value:"other";
-  if(c==="safe"||c==="health"||c==="groceries"||c==="big"||$("date").value<iso(new Date()))return false;
+  if(c==="safe"||c==="health"||c==="groceries"||c==="big"||c==="metro"||$("date").value<iso(new Date()))return false;
   var it=fromCart&&S.cart.find(function(x){return x.id===fromCart});return!(it&&Date.now()>=readyAt(it))}
 /* Reset mode: DoorDash and Amazon get a 24-hour wait. Things already paid for can still be logged. */
 function needsWait(){var r=document.querySelector("#chips input:checked"),c=r?r.value:"other";
@@ -1553,11 +1581,12 @@ $("addform").addEventListener("submit",function(ev){ev.preventDefault();var a=nu
   if(!quizOk&&needsQuiz()){askQuiz();return}
   quizOk=false;
   var r=document.querySelector("#chips input:checked"),e={id:uid(),a:a,c:r?r.value:"other",n:$("note").value.trim(),d:$("date").value||iso(new Date())};
-  S.log.push(e);var it=null,ix=-1;
+  if(e.c==="metro")e.r=fareWay;
+  S.log.push(e);$("farebox").replaceChildren();var it=null,ix=-1;
   if(fromCart){ix=S.cart.findIndex(function(x){return x.id===fromCart});if(ix>-1)it=S.cart.splice(ix,1)[0]}
   save();$("add").close();show("today");render();
   flyOut("-"+money(a));
-  toast(e.c==="safe"?"Logged. Glad you got home safe.":"Logged "+money(a),function(){S.log.splice(S.log.indexOf(e),1);if(it)S.cart.splice(ix,0,it)});});
+  toast(e.c==="metro"?"Logged. That's "+rideCount(e.d.slice(0,7))+" of "+PASS+" rides this month.":e.c==="safe"?"Logged. Glad you got home safe.":"Logged "+money(a),function(){S.log.splice(S.log.indexOf(e),1);if(it)S.cart.splice(ix,0,it)});});
 
 $("wantform").addEventListener("submit",function(ev){ev.preventDefault();var u=link($("wlink").value),p=num($("wprice").value),n=$("wname").value.trim()||(u?nameFrom(u):"");
   if(!n){$("wname").setCustomValidity("What do you want?");$("wname").reportValidity();return}
@@ -1646,19 +1675,47 @@ function rCharms(){var box=$("charms"),w=week().a,today=iso(new Date()),got=0;bo
   box.setAttribute("role","img");box.setAttribute("aria-label",got+(got===1?" charm":" charms")+" this week for days you didn't touch the purse");}
 /* Shows on Sunday for the week that's ending, and Monday or Tuesday for the one before. */
 /* Two small buttons open either week anytime. The one above opens by itself until it's been closed once. */
-var recSel=null;
-function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,A={now:w.a,last:addDays(w.a,-7)},auto=dow===6?"now":dow<2?"last":"";box.replaceChildren();
-  if(recSel===null)recSel=auto&&S.seen!==A[auto]&&S.log.some(function(e){return e.d>=A[auto]&&e.d<=addDays(A[auto],6)})?auto:"";
-  var pick=function(k){if(recSel===k&&k===auto)S.seen=A[k];recSel=recSel===k?"":k;save();render()},row=el("div",{cls:"recbtns"});
-  [["last","\u2039 Last Week"],["now","This Week \u203A"]].forEach(function(x){row.append(el("button",{cls:"weekbtn",type:"button",text:x[1],"aria-label":x[1].replace(/[\u2039\u203A]/g,"").trim(),"aria-expanded":String(recSel===x[0]),on:{click:function(){pick(x[0])}}}))});box.append(row);
-  if(!recSel)return;var isNow=recSel==="now",a=A[recSel],b=addDays(a,6),L=S.log.filter(function(e){return e.d>=a&&e.d<=b});
+/* Next week's purse, given what this week ends up spending. */
+function ahead(spent){var c=S.carry,x=ledger().now,base=S.limits.week;if(!c.on||!x)return{lim:base,owe:0};
+  var d=r2(x.lim-spent),owe=r2(x.owe-x.cut);owe=d<0?r2(owe-d):r2(owe-Math.min(owe,d));
+  var hard=x.hard;if(owe>=c.bad)hard=true;if(owe<=c.hard)hard=false;
+  var cut=addDays(x.a,7)>=c.pay?Math.min(owe,hard?c.hard:c.easy,base):0;return{lim:r2(base-cut),owe:owe,cut:cut,hard:hard&&cut>0}}
+/* A forecast that moves with every purchase this week: the best case, the likely case, and what's already on the calendar. */
+function nextCard(a,b,shut){var w=week(),spent=pot(w.a,w.b),lim=jarFor(w.a),stop=ahead(spent),all=ahead(Math.max(spent,lim));
+  var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
+  var card=el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close next week",on:{click:shut}}),el("p",{cls:"script",text:"Next Week"}));
+  /* Shows the math: a full purse, minus the payback, and what's still owed after it. */
+  var show=function(t,p){card.append(el("p",{cls:"tabhead",text:t}));
+    if(p.owe)card.append(line("Owed at the start",money(p.owe)),line("Full purse",money(S.limits.week)),line("Pays back","\u2212"+money(p.cut)));
+    card.append(line("Your purse",money(p.lim)),line("Still owed after",money(r2(p.owe-(p.cut||0)))))};
+  if(spent<lim){show("If you use all "+money(r2(lim-spent))+" left this week",all);show("If you stop spending now",stop)}else show("Where you stand",stop);
+  if(S.outings.some(function(o){return!o.done&&o.d>=a&&o.d<=b})||S.once.some(function(x){return!x.done&&x.due&&x.due>=a&&x.due<=b}))card.append(el("p",{cls:"tabhead",text:"Coming up"}));
+  S.outings.filter(function(o){return!o.done&&o.d>=a&&o.d<=b}).forEach(function(o){card.append(line(o.n+", "+day(o.d),money(parts(o.i))))});
+  S.once.filter(function(x){return!x.done&&x.due&&x.due>=a&&x.due<=b}).forEach(function(x){card.append(line(x.n+", due "+day(x.due),money(x.a)))});
+  card.append(el("p",{cls:"darling",text:stop.hard?"Reset mode is coming, darling.":stop.lim>all.lim?"Every dollar you skip now is yours later, darling.":"It's still up to you, darling."}));return card}
+/* recOff is how many weeks back: 0 is this week, -1 is last week. Arrows move through the weeks, and tapping the name opens or closes the card. */
+var recOff=0,recOpen=null;
+function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,auto=dow===6?0:dow<2?-1:null;box.replaceChildren();
+  if(recOpen===null){var aa=auto===null?"":addDays(w.a,auto*7);recOpen=!!aa&&S.seen!==aa&&S.log.some(function(e){return e.d>=aa&&e.d<=addDays(aa,6)});if(recOpen)recOff=auto}
+  var a=addDays(w.a,recOff*7),b=addDays(a,6),isNow=recOff===0,name=recOff===1?"Next Week":isNow?"This Week":recOff===-1?"Last Week":-recOff+" Weeks Ago";
+  var md=function(s){return fromIso(s).toLocaleDateString("en-US",{month:"short",day:"numeric"})};
+  var shut=function(){if(recOff===auto)S.seen=a;recOpen=false;save();render()},step=function(n){recOff+=n;recOpen=true;render()};
+  var arrow=function(t,n,l,ok){var k=el("button",{cls:"arrow",type:"button","aria-label":l,on:{click:function(){step(n)}}});k.innerHTML='<svg viewBox="0 0 24 32" width="21" height="28" aria-hidden="true"><path d="'+t+'"/></svg>';k.disabled=!ok;return k};
+  box.append(el("div",{cls:"recbtns"},arrow("M18 3L6 16L18 29",-1,"Week before",recOff>0||S.log.some(function(e){return e.d<a})),
+    el("button",{cls:"weekname",type:"button","aria-expanded":String(recOpen),on:{click:function(){if(recOpen)shut();else{recOpen=true;render()}}}},el("b",{text:name}),el("span",{text:md(a)+" \u2013 "+md(b)})),
+    arrow("M6 3L18 16L6 29",1,"Week after",recOff<1)));
+  if(!recOpen)return;
+  if(recOff===1){box.append(nextCard(a,b,shut));return}var L=S.log.filter(function(e){return e.d>=a&&e.d<=b});
+  /* The tab for this card's week: what came in, what got paid back, and what's left. */
+  var M=ledger().m,T=M[a],Tover=T?Math.max(0,r2(pot(a,b)-T.lim)):0,Tend=!T?0:isNow?r2(T.owe-T.cut+Tover):(M[addDays(a,7)]||{owe:0}).owe,Tpaid=!T?0:isNow?T.cut:Math.max(0,r2(T.owe+Tover-Tend));
   var spent=pot(a,b),go=sum((S.kept||[]).filter(function(k){return k.d>=a&&k.d<=b})),jl=jarFor(a),kept=Math.max(0,jl-spent)+go,best=null,today=iso(new Date());
   for(var i=0;i<7;i++){var d=addDays(a,i);if(d<S.start||d>today)continue;var v=pot(d,d);if(!best||v<best.v)best={d:d,v:v}}
   var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
-  box.append(el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close recap",on:{click:function(){pick(recSel)}}}),
-    el("p",{cls:"script",text:isNow?"This week":"Last week"}),line("From the purse",money(spent)+" of "+money(jl)),line("Everything you logged",money(sum(L))),line("Overruled",money(go)),
+  box.append(el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close recap",on:{click:shut}}),
+    el("p",{cls:"script",text:name}),line("From the purse",money(spent)+" of "+money(jl)),line("Everything you logged",money(sum(L))),line("Overruled",money(go)),
+    T?el("p",{cls:"tabhead",text:"Your Tab"}):null,T?line("Owed at the start",money(T.owe)):null,Tover?line("Went over","+"+money(Tover)):null,Tpaid?line("Paid back","\u2212"+money(Tpaid)):null,T?line(isNow?"Owed so far":"Owed at the end",money(Tend)):null,
     best?line("Best day",fromIso(best.d).toLocaleDateString("en-US",{weekday:"long"})+", "+money(best.v)):null,
-    el("p",{cls:"darling",text:isNow&&dow<6?(jl-spent>0?money(r2(jl-spent))+" to go, darling.":"Nothing left until Monday, darling."):kept>0?"You kept "+money(kept)+(isNow?" this week":" last week")+", darling.":"A little over this week, darling. It's on your tab."})));}
+    el("p",{cls:"darling",text:isNow&&dow<6?(jl-spent>0?money(r2(jl-spent))+" to go, darling.":"Nothing left until Monday, darling."):kept>0?"You kept "+money(kept)+(isNow?" this week":recOff===-1?" last week":" that week")+", darling.":"A little over, darling. It's on your tab."})));}
 /* What's left, spread over the days until Sunday, today included. */
 function rPerDay(){var w=week(),n=Math.round((fromIso(w.b)-fromIso(iso(new Date())))/864e5)+1,left=r2(jarFor(w.a)-pot(w.a,w.b)),e=$("perday");
   e.hidden=false;e.textContent=left<=0?"Nothing left until Monday":n<=1?money(left)+" left for today":"About "+money(Math.floor(left/n))+" a day until Sunday";}
@@ -1729,9 +1786,26 @@ function rLeft(){var box=$("leftover"),a=addDays(week().a,-7),r=ledger().m[a];bo
       el("button",{cls:"plain",type:"button",text:"Not this time",on:{click:function(){mark("no");save();render();toast("Skipped",function(){delete S.moved[a]})}}}))))}
 $("billform").addEventListener("submit",function(ev){ev.preventDefault();var n=$("nbname").value.trim(),a=num($("nbamt").value);if(!n||a===null){toast("Add a name and an amount");return}
   S.bills.push({id:uid(),n:n,a:a});save();ev.target.reset();render();toast(n+" added")});
+/* Metro lives inside Log Spending. Picking it shows two round-trip buttons that log in one tap, or a custom amount.
+   A round trip counts as two rides, and the tally fills toward 32, where a $72 monthly pass starts to win. */
+var PASS=32;
+function rideCount(k){return S.log.filter(function(e){return e.c==="metro"&&e.d.slice(0,7)===k}).reduce(function(t,e){return t+(e.r||1)},0)}
+$("chips").after(el("div",{id:"farebox",hidden:true}));
+/* Metro gets a trimmed form: three tiles, the tally, and the date. One way or round trip only shows for a custom amount. */
+var fareWay=2;
+function fareBox(c){var box=$("farebox"),dlg=$("add");box.hidden=c!=="metro";dlg.classList.toggle("metro",!box.hidden);if(box.hidden){dlg.classList.remove("cust");box.replaceChildren();return}if(box.childNodes.length)return;
+  var n=rideCount(($("date").value||iso(new Date())).slice(0,7)),row=el("div",{cls:"farerow"}),bar=el("i");fareWay=2;
+  S.fares.forEach(function(f){if(f)row.append(el("button",{cls:"plain",type:"button","aria-label":"Log a round trip for "+usd2(f),on:{click:function(){fareWay=2;$("amt").value=f.toFixed(2);$("addform").dispatchEvent(new Event("submit",{cancelable:true}))}}},el("small",{text:"Round Trip"}),el("b",{text:usd2(f)})))});
+  var own=el("input",{type:"text",inputMode:"decimal",autocomplete:"off",placeholder:"$","aria-label":"Custom Metro amount",value:$("amt").value}),on=function(){dlg.classList.add("cust")};
+  own.addEventListener("focus",on);own.addEventListener("input",function(){$("amt").value=own.value;$("amt").setCustomValidity("");on()});if(own.value)on();
+  row.append(el("label",{cls:"faretile"},el("small",{text:"Custom"}),own));
+  var seg=el("div",{cls:"seg fareseg",role:"group","aria-label":"One way or round trip"});[[2,"Round Trip"],[1,"One Way"]].forEach(function(w){seg.append(el("button",{type:"button",text:w[1],"aria-pressed":String(w[0]===2),on:{click:function(ev){ev.stopPropagation();fareWay=w[0];
+    seg.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b===ev.currentTarget))})}}}))});
+  bar.style.width=Math.min(100,n/PASS*100)+"%";
+  box.append(row,seg,el("div",{cls:"tallyline"},el("span",{text:n>PASS?"The $72 pass is cheaper now":"Rides This Month"}),el("b",{text:n+" of "+PASS})),el("div",{cls:"meter"},bar))}
 /* Things logged three or more times in the last two months become shortcuts. */
 function rQuick(){var box=$("quick"),since=addDays(iso(new Date()),-60),G={};box.replaceChildren();
-  S.log.forEach(function(e){if(e.d<since)return;var k=e.c+"|"+(e.n||"").toLowerCase();(G[k]=G[k]||{c:e.c,n:e.n||"",a:[]}).a.push(e.a)});
+  S.log.forEach(function(e){if(e.d<since||e.c==="metro")return;var k=e.c+"|"+(e.n||"").toLowerCase();(G[k]=G[k]||{c:e.c,n:e.n||"",a:[]}).a.push(e.a)});
   Object.keys(G).map(function(k){return G[k]}).filter(function(g){return g.a.length>=3}).sort(function(x,y){return y.a.length-x.a.length}).slice(0,3).forEach(function(g){
     var s=g.a.slice().sort(function(p,q){return p-q}),m=s[Math.floor(s.length/2)];
     box.append(el("button",{cls:"plain chip",type:"button",text:cat(g.c).i+" "+(g.n||cat(g.c).n)+" "+money(m),on:{click:function(){openAdd({a:m,n:g.n,c:g.c})}}}))});}
