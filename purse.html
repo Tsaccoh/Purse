@@ -121,6 +121,17 @@ nav button{font-size:15px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .split>div+div{border-left:1.5px solid rgba(38,48,10,.25);padding-left:16px}
 #v-back .tick{font-size:15px;font-weight:600;margin-top:4px}
+#tabline{text-align:center;margin:0 0 16px;font-weight:600}
+#leftover .btns .plain{border-color:#c9963f}
+.ticks{display:flex;flex-wrap:wrap;gap:0 18px}
+.row.grey{border-left:4px dashed var(--soft);padding-left:12px}.row.grey .num{color:var(--soft)}
+.tally table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tally th,.tally td{padding:7px 0;text-align:right;font-weight:600}
+.tally th[scope=row]{text-align:left}
+.tally tbody td{font:700 19px "Bricolage Grotesque",system-ui,sans-serif}
+.tally tfoot th,.tally tfoot td{border-top:2px solid var(--on-pist);font-weight:800}
+.tally tfoot td{font:800 24px "Bricolage Grotesque",system-ui,sans-serif}
+#gotline{margin-top:8px;font-weight:600}
 /* Later stages of a return only take up room once something's in them. */
 #v-back h2:has(+#b-sent>.empty),#b-sent:has(.empty),#v-back h2:has(+#b-back>.empty),#b-back:has(.empty){display:none}
 #monthseg{display:grid;grid-template-columns:repeat(4,auto);gap:2px;background:var(--card);border-radius:14px;padding:4px;margin:16px 0}
@@ -444,7 +455,9 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
     </div>
     <p class="sr" id="nudge"></p>
     <div id="charms"></div>
+    <p id="tabline" class="soft" hidden></p>
     <div id="recap"></div>
+    <div id="leftover"></div>
     <div class="btns" id="quick"></div>
     <div id="nextout"></div>
     <div id="holdwrap" hidden><h2>Waiting</h2><div class="card" id="holds"></div></div>
@@ -495,12 +508,19 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
   <section class="view" id="v-back" hidden>
     <h1>Backsies</h1>
     <p class="soft">Returns to make and refunds on the way.</p>
-    <div class="saved split"><div><p class="num" id="backamt"></p><p>pending</p></div><div><p class="num" id="gotamt"></p><p>received</p></div></div>
+    <div class="saved tally"><table>
+      <thead><tr><td></td><th scope="col">Actual</th><th scope="col">Potential</th></tr></thead>
+      <tbody><tr><th scope="row">Returns</th><td id="t-ar"></td><td id="t-pr"></td></tr>
+      <tr><th scope="row">Refunds</th><td id="t-af"></td><td id="t-pf"></td></tr></tbody>
+      <tfoot><tr><th scope="row">Everything</th><td id="t-aa"></td><td id="t-pa"></td></tr></tfoot>
+    </table><p id="gotline"></p></div>
     <button class="primary" id="newback">Add a backsie</button>
-    <h2>To return</h2>
+    <h2>Returns</h2>
     <div class="card" id="b-todo"></div>
-    <h2>Waiting on the refund</h2>
+    <h2>Sent back, waiting on the money</h2>
     <div class="card" id="b-sent"></div>
+    <h2>Refunds</h2>
+    <div class="card" id="b-ref"></div>
     <h2>Money's back</h2>
     <div class="card" id="b-back"></div>
     <dialog id="backdlg" aria-labelledby="backt">
@@ -509,9 +529,12 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
         <input type="text" id="bname" aria-label="What's going back?" placeholder="What's going back?" maxlength="60">
         <input class="amt" id="bamt" aria-label="Refund amount" placeholder="$" inputmode="decimal" autocomplete="off">
         <input type="text" id="bstore" aria-label="Store" placeholder="Store, like Amazon" maxlength="40" style="grid-column:1/-1">
-        <label class="full" for="bdue">Return by (optional)</label>
+        <label class="full" for="bkind">What kind is it?</label>
+        <select id="bkind" style="grid-column:1/-1"><option value="return">Return: I have to send something back</option><option value="refund">Refund: just money coming back</option></select>
+        <label class="full" for="bdue" id="bduelab">Return by (optional)</label>
         <input type="date" id="bdue" style="grid-column:1/-1">
-        <label class="full tick"><input type="checkbox" class="check" id="bsent"> I already sent it back</label>
+        <label class="full tick" id="bsentlab"><input type="checkbox" class="check" id="bsent"> I already sent it back</label>
+        <label class="full tick"><input type="checkbox" class="check" id="bmaybe"> Grey zone, might not happen</label>
         <button class="primary">Add it</button>
       </form>
     </dialog>
@@ -528,6 +551,7 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
     <h1 id="monthname"></h1>
     <p class="soft" id="monthline"></p>
     <div id="monthseg" role="group" aria-label="Month sections"><button type="button" data-t="spend">Spending</button><button type="button" data-t="bills">Bills</button><button type="button" data-t="back">Backsies</button><button type="button" data-t="hist">History</button></div>
+    <div class="card" id="livecard" style="margin-bottom:14px"></div>
     <div data-m="spend"><div class="card" id="cats"></div></div>
     <div data-m="hist" hidden><div id="hist"></div></div>
     <div data-m="bills" hidden>
@@ -548,8 +572,16 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
     <p class="soft">Change these any time. They start from your budget sheet.</p>
     <h2>Spending limits</h2>
     <div class="card" id="limits"></div>
+    <h2>Going over</h2>
+    <p class="soft" style="margin-bottom:10px">Just for rides, DoorDash, and Amazon. Going over adds to a tab, and you pay it back a little each week.</p>
+    <div class="card" id="carry"></div>
     <h2>Monthly bills</h2>
     <div class="card" id="billedit"></div>
+    <form class="inline" id="billform" novalidate>
+      <input type="text" id="nbname" aria-label="New bill name" placeholder="Add a bill, like Internet" maxlength="60">
+      <input class="amt" id="nbamt" aria-label="New bill amount" placeholder="$" inputmode="decimal" autocomplete="off">
+      <button class="primary">Add bill</button>
+    </form>
     <h2>Quiz before logging</h2>
     <select id="quizset" aria-label="Quiz before logging"><option value="both">French and fancy English</option><option value="fr">French only</option><option value="en">Fancy English only</option><option value="off">Off</option></select>
     <h2>Your bag</h2>
@@ -680,13 +712,37 @@ var CATS=[
   {id:"care",n:"Personal care",i:"💅",g:"care"},
   {id:"health",n:"Health",i:"💊",g:"health"},
   {id:"safe",n:"Safe ride home",i:"🌙",g:"cushion"},
+  {id:"big",n:"Big planned thing",i:"💎",g:"big"},
   {id:"other",n:"Everything else",i:"✨",g:"cushion"}
 ];
 var GROUPS=[
   {id:"groceries",n:"Groceries"},{id:"eating",n:"Eating out and coffee"},
   {id:"care",n:"Personal care"},{id:"health",n:"Health"},
-  {id:"cushion",n:"Cushion, safe rides, the rest"}
+  {id:"cushion",n:"Cushion, safe rides, the rest"},{id:"big",n:"Big planned things"}
 ];
+function r2(n){return Math.round(n*100)/100}
+/* Every limit but the weekly jar and the big pot can run by the week or the month. */
+function period(g){return g==="week"||(g!=="big"&&S.per&&S.per[g]==="week")?"week":"month"}
+/* The big pot fills a little each month and what isn't used stays in it. */
+function bigPot(){var a=S.bigFrom.split("-"),d=new Date();return r2(Math.max(0,(d.getFullYear()-a[0])*12+d.getMonth()+1-a[1]+1)*S.limits.big+(S.bigAdd||0))}
+/* One-time payments, like a cabin trip, come out of the pot when they're ticked as paid. */
+function bigSpent(){var f=S.bigFrom+"-01";return r2(sum(S.log.filter(function(e){return cat(e.c).g==="big"&&e.d>=f}))+sum(S.once.filter(function(x){return x.done&&x.on&&x.on>=f})))}
+/* The tab. Going over a week adds to it, and later weeks pay it back with a smaller jar.
+   Small tabs take c.easy a week. At c.bad or more it's reset mode, c.hard a week, until c.hard or less is owed.
+   What's left at the end of a week pays the tab first, and only then counts as leftovers. */
+function ledger(){var c=S.carry,cur=week().a,m={},owe=0,hard=false,w=c.from,n=0;S.jar=S.jar||{};S.jar[cur]=S.limits.week;
+  if(!c.on||w>cur)return{m:m,now:null};
+  while(w<=cur&&n++<600){var base=typeof S.jar[w]==="number"?S.jar[w]:S.limits.week,paying=w>=c.pay,cut=0;
+    if(owe>=c.bad)hard=true;if(owe<=c.hard)hard=false;
+    if(paying&&owe>0)cut=Math.min(owe,hard?c.hard:c.easy,base);
+    var lim=r2(base-cut),x={a:w,lim:lim,owe:owe,cut:cut,hard:paying&&hard,left:0};m[w]=x;
+    if(w===cur)return{m:m,now:x};
+    owe=r2(owe-cut);var d=r2(lim-pot(w,addDays(w,6)));
+    if(d<0)owe=r2(owe-d);else{var u=Math.min(owe,d);owe=r2(owe-u);x.left=r2(d-u)}
+    w=addDays(w,7)}
+  return{m:m,now:null}}
+function jarFor(a){var x=ledger().m[a];return x?x.lim:S.jar&&typeof S.jar[a]==="number"?S.jar[a]:S.limits.week}
+function resetOn(){var x=ledger().now;return!!(x&&x.hard)}
 function fresh(){return{v:1,
   limits:{week:60,groceries:150,eating:80,care:30,health:40,cushion:70},
   bills:[{id:"rent",n:"Rent",a:0},{id:"electric",n:"Electric",a:0},{id:"phone",n:"Phone",a:0},{id:"subs",n:"Subscriptions",a:0}],
@@ -704,6 +760,10 @@ function upgrade(d){
     d.cart=d.cart.filter(function(x){return x.s!=="dream"});}
   if(!Array.isArray(d.outings))d.outings=[];
   if(typeof d.limits.wish!=="number")d.limits.wish=0;
+  if(typeof d.limits.big!=="number")d.limits.big=50;
+  var t=iso(new Date());if(!d.bigFrom)d.bigFrom=t<"2027-01-01"?"2027-01":t.slice(0,7);
+  /* Two practice weeks: the tab counts, but paying it back waits. */
+  if(!d.carry){var f=t<"2026-12-28"?"2026-12-28":week().a;d.carry={on:true,from:f,pay:t<"2027-01-11"?"2027-01-11":addDays(f,14),easy:10,hard:30,bad:60}}
   return d;}
 var PARTS=[
   {id:"there",n:"Getting there",c:"rides"},
@@ -716,7 +776,7 @@ var PARTS=[
   {id:"extra",n:"Anything else",c:"other"}
 ];
 function valid(d){return d&&d.v===1&&d.limits&&Array.isArray(d.log)&&Array.isArray(d.cart)&&Array.isArray(d.bills)&&Array.isArray(d.once)&&d.paid;}
-var S=fresh();
+var S=upgrade(fresh());
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(valid(p))S=upgrade(p);}}catch(e){$("warn").hidden=false;}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));$("warn").hidden=true;return true;}catch(e){$("warn").hidden=false;return false;}}
 
@@ -800,7 +860,7 @@ var undo=null,timer;
 /* Deleted things leave a faint row with a curved arrow in their own list, until you switch tabs. */
 var ghosts=[],lastX=null;
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button.x[aria-label]"),m=b&&/^(?:Delete|Remove) (.+)$/.exec(b.getAttribute("aria-label"));
-  var box=m&&b.closest("#weeklog,#once,#wishes,#cart,#outs,#trips,#b-todo,#b-sent,#b-back");lastX=box?{list:box.id,name:m[1]}:null},true);
+  var box=m&&b.closest("#weeklog,#once,#wishes,#cart,#outs,#trips,#b-todo,#b-sent,#b-ref,#b-back");lastX=box?{list:box.id,name:m[1]}:null},true);
 function drawGhosts(){document.querySelectorAll(".ghost").forEach(function(n){n.remove()});
   ghosts.forEach(function(g){$(g.list).append(el("div",{cls:"row ghost"},el("span",{cls:"grow",text:g.name}),
     el("button",{cls:"x",type:"button",text:"\u21A9\uFE0E","aria-label":"Bring back "+g.name,on:{click:function(){
@@ -829,7 +889,7 @@ function nudge(left,lim,d){
   if(per>=lim/7)return"Ahead of pace. About "+money(Math.floor(per))+" a day through Sunday.";
   return"Go easy: about "+money(Math.floor(per))+" a day through Sunday.";}
 
-function rToday(){var w=week(),lim=S.limits.week;
+function rToday(){var w=week(),lim=jarFor(w.a);
   var L=S.log.filter(function(e){return e.d>=w.a&&e.d<=w.b});
   var left=lim-sum(L.filter(function(e){return cat(e.c).g==="week"}));
   $("weekline").textContent="Rides, DoorDash, and Amazon through "+day(w.b);
@@ -968,12 +1028,15 @@ function rMonth(){var n=new Date(),k=iso(n).slice(0,7),L=S.log.filter(function(e
   var c=$("cats");c.replaceChildren();
   var by=function(g){return sum(L.filter(function(e){return cat(e.c).g===g}))};
   c.append(catRow("Rides, DoorDash, Amazon",by("week"),Math.round(S.limits.week*52/12)));
-  GROUPS.forEach(function(g){c.append(catRow(g.n,by(g.id),S.limits[g.id]))});
+  var wk=week();
+  GROUPS.forEach(function(g){if(g.id==="big"){c.append(catRow(g.n,bigSpent(),bigPot()));return}
+    if(period(g.id)==="week")c.append(catRow(g.n+", this week",sum(S.log.filter(function(e){return e.d>=wk.a&&e.d<=wk.b&&cat(e.c).g===g.id})),S.limits[g.id]));
+    else c.append(catRow(g.n,by(g.id),S.limits[g.id]))});
   var b=$("bills"),pd=S.paid[k]||{};b.replaceChildren();
   S.bills.forEach(function(x){var m=billAmt(x,k);b.append(checkRow(x.n,m,m!==x.a?"Usually "+money(x.a):"",!!pd[x.id],function(v){S.paid[k]=S.paid[k]||{};S.paid[k][x.id]=v},null,function(){openBill(x,k)}))});
   var o=$("once");o.replaceChildren();
   if(!S.once.length)o.append(el("p",{cls:"empty",text:"Nothing coming up."}));
-  S.once.forEach(function(x){o.append(checkRow(x.n,x.a,x.due?"Pay by "+day(x.due):"",x.done,function(v){x.done=v},function(){
+  S.once.forEach(function(x){o.append(checkRow(x.n,x.a,x.due?"Pay by "+day(x.due):"",x.done,function(v){x.done=v;var d=iso(new Date()),f=S.bigFrom+"-01";x.on=v?(d<f?f:d):""},function(){
     var i=S.once.indexOf(x);S.once.splice(i,1);save();render();toast("Removed",function(){S.once.splice(i,0,x)})},function(){openBill(x,null)}))});}
 
 /* Bills repeat, but an amount can be changed for one month only. One-time payments pass no month. */
@@ -998,10 +1061,22 @@ function editRow(n,val,fn){var i=el("input",{cls:"amt",value:String(val),inputMo
   return el("div",{cls:"row"},el("span",{cls:"grow",text:n}),i);}
 function rSetup(){$("quizset").value=S.quiz||"both";var l=$("limits");l.replaceChildren();
   l.append(editRow("Rides, DoorDash, Amazon, per week",S.limits.week,function(v){S.limits.week=v}));
-  GROUPS.forEach(function(g){l.append(editRow(g.n+", per month",S.limits[g.id],function(v){S.limits[g.id]=v}))});
+  GROUPS.forEach(function(g){if(g.id==="big"){l.append(editRow(g.n+", added each month",S.limits.big,function(v){S.limits.big=v}));
+      l.append(editRow("Extra put in the big pot, like refunds",S.bigAdd||0,function(v){S.bigAdd=v}));return}
+    var row=editRow(g.n,S.limits[g.id],function(v){S.limits[g.id]=v}),p=el("select",{"aria-label":g.n+", how often it resets",style:"width:96px;flex:none;padding:0 8px"},el("option",{value:"week",text:"a week"}),el("option",{value:"month",text:"a month"}));
+    p.value=period(g.id);p.addEventListener("change",function(){S.per=S.per||{};S.per[g.id]=p.value;save();render();toast(g.n+" resets every "+p.value)});
+    row.lastElementChild.style.width="84px";row.append(p);l.append(row)});
+  var cr=$("carry"),cs=el("select",{"aria-label":"Carry over when I go over",style:"width:112px;flex:none"},el("option",{value:"on",text:"On"}),el("option",{value:"off",text:"Off"}));cr.replaceChildren();
+  cs.value=S.carry.on?"on":"off";cs.addEventListener("change",function(){S.carry.on=cs.value==="on";save();render()});
+  cr.append(el("div",{cls:"row"},el("span",{cls:"grow",text:"Keep a tab when I go over"}),cs));
+  if(S.carry.on){cr.append(editRow("Pay back each week",S.carry.easy,function(v){S.carry.easy=v}));
+    cr.append(editRow("A really bad week is owing",S.carry.bad,function(v){S.carry.bad=v}));
+    cr.append(editRow("Reset mode pays back each week",S.carry.hard,function(v){S.carry.hard=v}))}
   l.append(editRow("Wish fund, per month",S.limits.wish||0,function(v){S.limits.wish=v}));
   var b=$("billedit");b.replaceChildren();
-  S.bills.forEach(function(x){b.append(editRow(x.n,x.a,function(v){x.a=v}))});}
+  S.bills.forEach(function(x){var row=editRow(x.n,x.a,function(v){x.a=v});
+    row.append(el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+x.n,on:{click:function(){
+      var i=S.bills.indexOf(x);S.bills.splice(i,1);save();render();toast(x.n+" removed",function(){S.bills.splice(i,0,x)})}}}));b.append(row)});}
 function parts(o){return PARTS.reduce(function(t,p){return t+(o[p.id]||0)},0)}
 /* Does the plan fit what's left? Uses the week and month the outing falls in. */
 function fits(o){var d=fromIso(o.d),a=new Date(d);a.setDate(a.getDate()-(a.getDay()+6)%7);var b=new Date(a);b.setDate(b.getDate()+6);
@@ -1009,8 +1084,8 @@ function fits(o){var d=fromIso(o.d),a=new Date(d);a.setDate(a.getDate()-(a.getDa
   var need=function(g){return PARTS.reduce(function(t,p){return t+(cat(p.c).g===g?(o.i[p.id]||0):0)},0)};
   [["week","Rides"],["eating","Food and drinks"],["cushion","Everything else"]].forEach(function(x){
     var g=x[0],n=need(g);if(!n)return;
-    var used=sum(S.log.filter(function(e){return cat(e.c).g===g&&(g==="week"?e.d>=a&&e.d<=b:e.d.slice(0,7)===mk)}));
-    var left=S.limits[g]-used;if(n>left+.004)out.push(x[1]+": "+money(n-Math.max(0,left))+" more than you have left "+(g==="week"?"that week":"that month"));});
+    var wk=period(g)==="week",used=sum(S.log.filter(function(e){return cat(e.c).g===g&&(wk?e.d>=a&&e.d<=b:e.d.slice(0,7)===mk)}));
+    var left=(g==="week"?jarFor(a):S.limits[g])-used;if(n>left+.004)out.push(x[1]+": "+money(n-Math.max(0,left))+" more than you have left "+(wk?"that week":"that month"));});
   return out;}
 function rOut(){var box=$("outs");box.replaceChildren();
   if(!S.outings.length){box.append(el("div",{cls:"card"},el("p",{cls:"empty",text:"No plans yet. Got a birthday, brunch, or concert coming up?"})));return}
@@ -1096,13 +1171,16 @@ $("tripform").addEventListener("submit",function(ev){ev.preventDefault();var n=$
 
 /* Backsies: s is "todo" (still here), "sent" (waiting on the refund) or "back" (money arrived). */
 function rBack(){if(!Array.isArray(S.backs))S.backs=[];
+  /* k is "return" (something goes back) or "refund" (just money). m marks the grey zone. Older entries are returns. */
   var open=S.backs.filter(function(x){return x.s!=="back"}),got=S.backs.filter(function(x){return x.s==="back"});
-  $("backamt").textContent=money(sum(open));
-  $("gotamt").textContent=money(sum(got));
+  var isRef=function(x){return x.k==="refund"},add=function(ref,maybe){return sum(open.filter(function(x){return isRef(x)===ref&&!!x.m===maybe}))};
+  var ar=add(false,false),pr=add(false,true),af=add(true,false),pf=add(true,true);
+  [["t-ar",ar],["t-pr",pr],["t-af",af],["t-pf",pf],["t-aa",ar+af],["t-pa",pr+pf]].forEach(function(c){$(c[0]).textContent=money(c[1])});
+  $("gotline").textContent=money(sum(got))+" already back";
   var today=iso(new Date());
-  [["todo","Nothing to return."],["sent","No refunds on the way."],["back","Nothing yet. Soon!"]].forEach(function(g){
+  [["todo","Nothing to return."],["sent","Nothing sent back yet."],["ref","No refunds on the way."],["back","Nothing yet. Soon!"]].forEach(function(g){
     var box=$("b-"+g[0]);box.replaceChildren();
-    var L=S.backs.filter(function(x){return x.s===g[0]}).sort(function(a,b){return(a.due||"9")<(b.due||"9")?-1:1});
+    var L=S.backs.filter(function(x){return g[0]==="back"?x.s==="back":x.s!=="back"&&(g[0]==="ref"?isRef(x):!isRef(x)&&x.s===g[0])}).sort(function(a,b){return(a.due||"9")<(b.due||"9")?-1:1});
     if(!L.length)box.append(el("p",{cls:"empty",text:g[1]}));
     L.forEach(function(x){
       var days=x.due?Math.round((fromIso(x.due)-fromIso(today))/864e5):null,sub=x.store||"",late=false;
@@ -1114,8 +1192,12 @@ function rBack(){if(!Array.isArray(S.backs))S.backs=[];
       /* Checking Received counts the money as back. Unchecking puts it back to waiting. */
       var rc=el("input",{type:"checkbox",cls:"check",checked:g[0]==="back"});rc.addEventListener("change",function(){
         if(rc.checked)move("back",money(x.a)+" received. Move it to savings!");else move("sent","Back to waiting")});
-      info.append(el("label",{cls:"tick"},rc,"Received"));
-      box.append(el("div",{cls:"row"},info,el("span",{cls:"num",text:money(x.a)}),
+      var ticks=el("div",{cls:"ticks"},el("label",{cls:"tick"},rc,"Received"));
+      /* The grey zone tick moves the money between Actual and Potential. */
+      if(g[0]!=="back"){var gz=el("input",{type:"checkbox",cls:"check",checked:!!x.m});gz.addEventListener("change",function(){x.m=gz.checked;save();render()});
+        ticks.append(el("label",{cls:"tick"},gz,"Grey zone"))}
+      info.append(ticks);
+      box.append(el("div",{cls:"row"+(x.m&&g[0]!=="back"?" grey":"")},info,el("span",{cls:"num",text:money(x.a)}),
         el("button",{cls:"x",type:"button",text:"×","aria-label":"Remove "+x.n,on:{click:function(){
           var i=S.backs.indexOf(x);S.backs.splice(i,1);save();render();toast("Removed",function(){S.backs.splice(i,0,x)})}}})));});});}
 function render(){rToday();rWait();rOut();rBack();rTrip();rMonth();rSetup();rExtra();drawGhosts()}
@@ -1126,8 +1208,21 @@ $("backdlg").addEventListener("click",function(e){if(e.target===$("backdlg"))$("
 $("backform").addEventListener("submit",function(ev){ev.preventDefault();var n=$("bname").value.trim(),a=num($("bamt").value);
   if(!n){$("bname").setCustomValidity("What's going back?");$("bname").reportValidity();return}
   if(a===null){$("bamt").setCustomValidity("Enter the refund amount");$("bamt").reportValidity();return}
-  S.backs.push({id:uid(),n:n,a:a,store:$("bstore").value.trim(),due:$("bdue").value,s:$("bsent").checked?"sent":"todo"});
-  save();ev.target.reset();$("backdlg").close();render();toast("Added to Backsies")});
+  var ref=$("bkind").value==="refund";
+  S.backs.push({id:uid(),n:n,a:a,store:$("bstore").value.trim(),due:ref?"":$("bdue").value,k:ref?"refund":"return",m:$("bmaybe").checked,s:ref||$("bsent").checked?"sent":"todo"});
+  save();ev.target.reset();backKind();$("backdlg").close();render();toast("Added to Backsies")});
+/* A refund has nothing to mail, so its return date and sent box go away. */
+function backKind(){var ref=$("bkind").value==="refund";["bduelab","bdue","bsentlab"].forEach(function(id){$(id).style.display=ref?"none":""})}
+$("bkind").addEventListener("change",backKind);
+/* Lines from Claude, "Name | 12.99 | Store | 2027-01-31 | refund | grey", add a whole list when pasted. Repeats are skipped. */
+$("bname").addEventListener("paste",function(ev){var t=(ev.clipboardData||{getData:function(){return""}}).getData("text"),added=[];
+  var rows=t.split(/\r?\n/).map(function(l){return l.split("|").map(function(c){return c.trim()})}).filter(function(c){return c.length>1&&c[0]&&num(c[1])!==null});
+  if(!rows.length)return;ev.preventDefault();
+  rows.forEach(function(c){var a=num(c[1]),ref=/^refund$/i.test(c[4]||"");
+    if(S.backs.some(function(x){return x.a===a&&x.n.toLowerCase()===c[0].toLowerCase()}))return;
+    var x={id:uid(),n:c[0].slice(0,60),a:a,store:(c[2]||"").slice(0,40),due:/^\d{4}-\d\d-\d\d$/.test(c[3]||"")?c[3]:"",k:ref?"refund":"return",m:/^gr[ea]y$/i.test(c[5]||""),s:ref?"sent":"todo"};S.backs.push(x);added.push(x)});
+  save();$("backdlg").close();render();
+  toast(added.length?"Added "+added.length+" to Backsies":"Those are already here",added.length?function(){S.backs=S.backs.filter(function(x){return added.indexOf(x)<0})}:null)});
 
 PARTS.forEach(function(p){var i=el("input",{cls:"amt",id:"p-"+p.id,inputMode:"decimal",autocomplete:"off",placeholder:"$0"});
   i.addEventListener("input",function(){i.setCustomValidity("");outTotal()});
@@ -1196,10 +1291,12 @@ function openAdd(o){o=o||{};fromCart=o.cart||null;$("amt").value=o.a||"";$("note
 
 /* What's left in a category, what related categories add up to, and whether this purchase makes sense. */
 var LABEL={week:"for rides, DoorDash, and Amazon this week",groceries:"for groceries this month",eating:"for eating out this month",
-  care:"for personal care this month",health:"for health this month",cushion:"in your cushion this month"};
+  care:"for personal care this month",health:"for health this month",cushion:"in your cushion this month",big:"set aside for big things"};
 function around(d){var x=fromIso(d),a=new Date(x);a.setDate(a.getDate()-(a.getDay()+6)%7);var b=new Date(a);b.setDate(b.getDate()+6);
   return{a:iso(a),b:iso(b),m:d.slice(0,7),wk:7-(x.getDay()+6)%7,mo:new Date(x.getFullYear(),x.getMonth()+1,0).getDate()-x.getDate()+1}}
-function advise(c,a,left,t,count,waited){var after=left-a,days=cat(c).g==="week"?t.wk:t.mo;
+function advise(c,a,left,t,count,waited){var after=left-a,days=period(cat(c).g)==="week"?t.wk:t.mo;
+  if(c==="big")return after>=0?["yes","You planned for it",money(after)+" stays in the pot for next time."]:["maybe","Not all saved yet","It's "+money(after)+" more than you've set aside. Cover the rest with extra money, or push it back."];
+  if((c==="delivery"||c==="amazon")&&!waited&&resetOn())return["no","Wait 24 hours","You're in reset mode, so DoorDash and Amazon wait a day first."];
   if(c==="safe")return["yes","Take it","Always. Getting home safe beats the budget, every time."];
   if(c==="health")return["yes","Get it","Health comes first. If this runs over, use the cushion."];
   if(c==="groceries")return after>=0?["yes","Go for it","Groceries are the cheapest way to eat."]:["maybe","Basics only","This goes over by "+money(after)+", but it still beats delivery."];
@@ -1212,9 +1309,9 @@ function advise(c,a,left,t,count,waited){var after=left-a,days=cat(c).g==="week"
   return["yes","Go for it",money(after)+" left after this."];}
 function tip(){var r=document.querySelector("#chips input:checked"),c=r?r.value:"other",g=cat(c).g,a=num($("amt").value),
     d=$("date").value||iso(new Date()),t=around(d);
-  var inW=function(e){return e.d>=t.a&&e.d<=t.b},inM=function(e){return e.d.slice(0,7)===t.m},per=g==="week"?inW:inM;
-  var left=(S.limits[g]||0)-sum(S.log.filter(function(e){return cat(e.c).g===g&&per(e)}));
-  $("tipleft").textContent=left>=0?money(left)+" left "+LABEL[g]:money(left)+" over "+LABEL[g];
+  var inW=function(e){return e.d>=t.a&&e.d<=t.b},inM=function(e){return e.d.slice(0,7)===t.m},wk=period(g)==="week",per=wk?inW:inM,lab=wk?LABEL[g].replace("this month","this week"):LABEL[g];
+  var left=g==="big"?r2(bigPot()-bigSpent()):(g==="week"?jarFor(t.a):S.limits[g]||0)-sum(S.log.filter(function(e){return cat(e.c).g===g&&per(e)}));
+  $("tipleft").textContent=g==="big"?money(Math.max(0,left))+" "+lab:left>=0?money(left)+" left "+lab:money(left)+" over "+lab;
   var tot=function(ids,f){return sum(S.log.filter(function(e){return ids.indexOf(e.c)>-1&&f(e)}))};
   $("tipall").textContent=c==="rides"||c==="safe"?"All rides, safe rides included: "+money(tot(["rides","safe"],inW))+" this week, "+money(tot(["rides","safe"],inM))+" this month"
     :c==="delivery"||c==="eating"||c==="groceries"?"All food (groceries, eating out, and DoorDash): "+money(tot(["groceries","eating","delivery"],inM))+" this month":"";
@@ -1303,9 +1400,18 @@ var WORDS={fr:"dépenser=to spend;épargner=to save money;gaspiller=to waste;le 
 ["fr","en"].forEach(function(k){WORDS[k]=WORDS[k].split(";").map(function(p){return p.split("=")})});
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function needsQuiz(){if(S.quiz==="off")return false;var r=document.querySelector("#chips input:checked"),c=r?r.value:"other";
-  if(c==="safe"||c==="health"||c==="groceries"||$("date").value<iso(new Date()))return false;
+  if(c==="safe"||c==="health"||c==="groceries"||c==="big"||$("date").value<iso(new Date()))return false;
   var it=fromCart&&S.cart.find(function(x){return x.id===fromCart});return!(it&&Date.now()>=readyAt(it))}
-function askQuiz(){var k=S.quiz==="fr"||S.quiz==="en"?S.quiz:Math.random()<.5?"fr":"en",L=WORDS[k],q;do{q=pickWord(L)}while(q[0]===lastWord);lastWord=q[0];
+/* Reset mode: DoorDash and Amazon get a 24-hour wait. Things already paid for can still be logged. */
+function needsWait(){var r=document.querySelector("#chips input:checked"),c=r?r.value:"other";
+  if((c!=="delivery"&&c!=="amazon")||$("date").value<iso(new Date())||!resetOn())return false;
+  var it=fromCart&&S.cart.find(function(x){return x.id===fromCart});return!(it&&Date.now()>=readyAt(it))}
+function askWait(){$("quizt").textContent="Reset mode";$("quizkind").textContent="You're paying back a really bad week, so DoorDash and Amazon wait a day. If you still want it tomorrow, it'll be on your Today screen.";
+  $("quizword").textContent="";$("quizmsg").textContent="";
+  $("quizopts").replaceChildren(el("button",{type:"button",cls:"primary",text:fromCart?"Keep waiting":"Start 24 hours",on:{click:function(){$("quizdlg").close();if(fromCart){$("add").close();return}$("holdfor").value="1440";$("hold").click()}}}),
+    el("button",{type:"button",cls:"plain",text:"Never mind, I don't need it",on:{click:function(){$("quizdlg").close();$("add").close();toast("That's a win.")}}}));
+  if(!$("quizdlg").open)$("quizdlg").showModal()}
+function askQuiz(){$("quizt").textContent="Pop quiz first";var k=S.quiz==="fr"||S.quiz==="en"?S.quiz:Math.random()<.5?"fr":"en",L=WORDS[k],q;do{q=pickWord(L)}while(q[0]===lastWord);lastWord=q[0];
   $("quizkind").textContent=k==="fr"?"What does this French word mean?":"What does this word mean?";
   $("quizword").textContent=q[0];$("quizword").lang=k;$("quizmsg").textContent="";
   var opts=shuffle(shuffle(L.filter(function(w){return w!==q})).slice(0,3).concat([q])),box=$("quizopts");box.replaceChildren();
@@ -1406,6 +1512,7 @@ $("close").addEventListener("click",function(){$("add").close()});
 $("add").addEventListener("click",function(e){if(e.target===$("add"))$("add").close()});
 $("addform").addEventListener("submit",function(ev){ev.preventDefault();var a=num($("amt").value);
   if(a===null){$("amt").setCustomValidity("Enter an amount, like 14.50");$("amt").reportValidity();$("amt").addEventListener("input",function(){this.setCustomValidity("")},{once:true});return}
+  if(!quizOk&&needsWait()){askWait();return}
   if(!quizOk&&needsQuiz()){askQuiz();return}
   quizOk=false;
   var r=document.querySelector("#chips input:checked"),e={id:uid(),a:a,c:r?r.value:"other",n:$("note").value.trim(),d:$("date").value||iso(new Date())};
@@ -1470,7 +1577,18 @@ var planTab="out",histOpen={},monthTab="spend";
 /* Backsies sits right below Month's own tabs. */
 $("v-month").after($("v-back"));
 /* Month shows one section at a time, with a line on top that fits it. */
-function monthView(){var k=iso(new Date()).slice(0,7),pd=S.paid[k]||{};
+/* Money in, minus this month's bills, minus every limit. Weekly limits count as 52 weeks spread over 12 months.
+   One-time payments aren't here, because they come out of the big pot. */
+function rLive(){var box=$("livecard"),k=iso(new Date()).slice(0,7);box.hidden=monthTab!=="spend"&&monthTab!=="bills";box.replaceChildren();if(box.hidden)return;
+  var bills=S.bills.reduce(function(t,x){return t+billAmt(x,k)},0),lims=S.limits.week*52/12+(S.limits.wish||0);
+  GROUPS.forEach(function(g){lims+=S.limits[g.id]*(period(g.id)==="week"?52/12:1)});lims=Math.round(lims);
+  var line=function(n,v,cls){return el("div",{cls:cls||"row"},el("span",{cls:"grow",text:n}),el("span",{cls:"num",text:v}))};
+  box.append(editRow("Money for the month",S.income||0,function(v){S.income=v}));
+  box.append(line("Bills","\u2212"+money(bills)),line("Spending limits","\u2212"+money(lims)));
+  if(!S.income){box.append(el("p",{cls:"empty",text:"Type in what you're living on each month to see what's left."}));return}
+  var left=r2(S.income-bills-lims);box.append(line(left<0?"Short":"Left over",(left<0?"\u2212":"")+money(left),"total"));
+  box.append(el("p",{cls:"soft",style:"padding-bottom:14px",text:left<0?"Lower a bill or a limit to close the gap.":left<1?"Every dollar has a job.":"Pick a job for it: savings, the big pot, or a wish."}))}
+function monthView(){rLive();var k=iso(new Date()).slice(0,7),pd=S.paid[k]||{};
   document.querySelectorAll("[data-m]").forEach(function(d){d.hidden=d.dataset.m!==monthTab});
   document.querySelectorAll("#monthseg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.t===monthTab))});
   if(monthTab==="bills"){var due=S.bills.filter(function(x){return!pd[x.id]}),owe=due.reduce(function(t,x){return t+billAmt(x,k)},0)+sum(S.once.filter(function(x){return!x.done}));
@@ -1492,13 +1610,32 @@ function rCharms(){var box=$("charms"),w=week().a,today=iso(new Date()),got=0;bo
 /* Shows on Sunday for the week that's ending, and Monday or Tuesday for the one before. */
 function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,a=dow===6?w.a:dow<2?addDays(w.a,-7):null;box.replaceChildren();
   if(!a||S.seen===a||addDays(a,6)<S.start)return;var b=addDays(a,6),L=S.log.filter(function(e){return e.d>=a&&e.d<=b});if(!L.length&&!(S.kept||[]).length)return;
-  var spent=pot(a,b),go=sum((S.kept||[]).filter(function(k){return k.d>=a&&k.d<=b})),kept=Math.max(0,S.limits.week-spent)+go,best=null,today=iso(new Date());
+  var spent=pot(a,b),go=sum((S.kept||[]).filter(function(k){return k.d>=a&&k.d<=b})),jl=jarFor(a),kept=Math.max(0,jl-spent)+go,best=null,today=iso(new Date());
   for(var i=0;i<7;i++){var d=addDays(a,i);if(d<S.start||d>today)continue;var v=pot(d,d);if(!best||v<best.v)best={d:d,v:v}}
   var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
   box.append(el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close recap",on:{click:function(){S.seen=a;save();render()}}}),
-    el("p",{cls:"script",text:"Your week"}),line("From the purse",money(spent)+" of "+money(S.limits.week)),line("Everything you logged",money(sum(L))),line("Let go",money(go)),
+    el("p",{cls:"script",text:"Your week"}),line("From the purse",money(spent)+" of "+money(jl)),line("Everything you logged",money(sum(L))),line("Let go",money(go)),
     best?line("Best day",fromIso(best.d).toLocaleDateString("en-US",{weekday:"long"})+", "+money(best.v)):null,
     el("p",{cls:"darling",text:kept>0?"You kept "+money(kept)+" this week, darling.":"A little over this week, darling. Monday is a fresh purse."})));}
+function longDay(s){return fromIso(s).toLocaleDateString("en-US",{month:"long",day:"numeric"})}
+/* The tab, in small print under the purse, with the day it'd be paid off. */
+function rTab(){var c=S.carry,x=ledger().now,e=$("tabline"),t="",today=iso(new Date());
+  if(c.on){var over=x?Math.max(0,r2(pot(x.a,addDays(x.a,6))-x.lim)):0,owe=x?r2(x.owe+over):0;
+    if(today<c.pay)t=owe?"Tab: "+money(owe)+". Practice weeks, so paying it back starts "+longDay(c.pay)+".":"Practice weeks until "+longDay(c.pay);
+    else if(owe){var o=r2(x.owe-x.cut+over),w=x.a,h=x.hard,k=0;
+      while(o>0&&k++<200){w=addDays(w,7);if(o>=c.bad)h=true;if(o<=c.hard)h=false;o=r2(o-Math.min(o,h?c.hard:c.easy,S.limits.week))}
+      t=(x.hard?"Reset mode. ":"")+"Tab: "+money(owe)+(o>0?"":", paid off by "+longDay(addDays(w,6)))}}
+  e.textContent=t;e.hidden=!t}
+/* Last week's leftovers can go to a wish. It only counts once the money's really been moved. */
+function rLeft(){var box=$("leftover"),a=addDays(week().a,-7),r=ledger().m[a];box.replaceChildren();if(!r||!(r.left>0)||(S.moved&&S.moved[a]))return;
+  var w=S.wishes.find(function(x){return x.p&&(x.sv||0)<x.p})||S.wishes[0],n=r.left,mark=function(v){S.moved=S.moved||{};S.moved[a]=v};
+  box.append(el("article",{cls:"recap"},el("p",{cls:"script",text:"Leftovers"}),
+    el("p",{text:"You had "+money(n)+" left last week. Move it to savings"+(w?" for "+w.n:"")+", then tap the button."}),
+    el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"I moved it",on:{click:function(){mark("yes");if(w)w.sv=r2((w.sv||0)+n);save();render();
+        toast(w?money(n)+" closer to "+w.n:money(n)+" saved",function(){delete S.moved[a];if(w)w.sv=r2(w.sv-n)})}}}),
+      el("button",{cls:"plain",type:"button",text:"Not this time",on:{click:function(){mark("no");save();render();toast("Skipped",function(){delete S.moved[a]})}}}))))}
+$("billform").addEventListener("submit",function(ev){ev.preventDefault();var n=$("nbname").value.trim(),a=num($("nbamt").value);if(!n||a===null){toast("Add a name and an amount");return}
+  S.bills.push({id:uid(),n:n,a:a});save();ev.target.reset();render();toast(n+" added")});
 /* Things logged three or more times in the last two months become shortcuts. */
 function rQuick(){var box=$("quick"),since=addDays(iso(new Date()),-60),G={};box.replaceChildren();
   S.log.forEach(function(e){if(e.d<since)return;var k=e.c+"|"+(e.n||"").toLowerCase();(G[k]=G[k]||{c:e.c,n:e.n||"",a:[]}).a.push(e.a)});
@@ -1517,7 +1654,7 @@ function rHist(){var box=$("hist"),M={};if(!box){box=el("div",{id:"hist"});$("v-
     d.open=!!histOpen[k];d.addEventListener("toggle",function(){histOpen[k]=d.open});L.forEach(function(e){d.append(logRow(e))});box.append(d)});}
 /* The closet: one bag to start, and another slot for every four finished weeks under budget. */
 function goodWeeks(){var a=week().a,n=0,seen={};S.log.forEach(function(e){var d=fromIso(e.d);d.setDate(d.getDate()-(d.getDay()+6)%7);seen[iso(d)]=1});
-  Object.keys(seen).forEach(function(w){if(w<a&&pot(w,addDays(w,6))<=S.limits.week)n++});return n}
+  Object.keys(seen).forEach(function(w){if(w<a&&pot(w,addDays(w,6))<=jarFor(w))n++});return n}
 function rCloset(){S.closet=(S.closet||[]).filter(function(b){return b.ph});var box=$("closet"),g=goodWeeks(),slots=1+Math.floor(g/4),have=(S.ph?1:0)+S.closet.length;box.replaceChildren();
   S.closet.forEach(function(b,i){box.append(el("button",{type:"button",cls:"peg","aria-label":"Carry bag "+(i+2),on:{click:function(){
     var cur={ph:S.ph,cut:S.cut,pz:S.pz};S.ph=b.ph;S.cut=b.cut;S.pz=b.pz;if(cur.ph)S.closet[i]=cur;else S.closet.splice(i,1);save();show("today");render();toast("Switched bags")}}},el("img",{src:b.ph,alt:""})))});
@@ -1538,7 +1675,7 @@ function rWords(){var W=S.words||{},ks=Object.keys(W).sort(),box=$("words");box.
 function wishPic(x){var big=x.p>BIG,f=x.p?Math.min(1,(x.sv||0)/x.p):0;if(!big||f>=1)return el("img",{src:x.ph,alt:x.n});
   var c=el("img",{src:x.ph,alt:""});c.style.clipPath="inset("+(100-f*100).toFixed(1)+"% 0 0 0)";
   return el("span",{cls:"fillpic"},el("img",{cls:"grey",src:x.ph,alt:x.n+", "+Math.round(f*100)+"% saved"}),c)}
-function rExtra(){if(!S.start)S.start=iso(new Date());rCharms();rRecap();rQuick();rNext();rHist();rCloset();rWords();monthView();
+function rExtra(){if(!S.start)S.start=iso(new Date());rCharms();rTab();rRecap();rLeft();rQuick();rNext();rHist();rCloset();rWords();monthView();
   document.querySelectorAll("#planseg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.p===planTab))})}
 document.querySelectorAll("#planseg button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.p);render()})});
 $("gear").addEventListener("click",function(){show($("v-setup").hidden?"setup":"today");render()});
