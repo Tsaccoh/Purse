@@ -121,7 +121,10 @@ nav button{font-size:15px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .split>div+div{border-left:1.5px solid rgba(38,48,10,.25);padding-left:16px}
 #v-back .tick{font-size:15px;font-weight:600;margin-top:4px}
+#perday{text-align:center;margin:0 0 4px;font-weight:700;font-size:18px}
 #tabline{text-align:center;margin:0 0 16px;font-weight:600}
+.checkrow{align-items:center}.checkrow .amt{width:120px;flex:none}
+#checkin .recap,#backnote .recap{margin-bottom:16px}
 #leftover .btns .plain{border-color:#c9963f}
 .ticks{display:flex;flex-wrap:wrap;gap:0 18px}
 .row.grey{border-left:4px dashed var(--soft);padding-left:12px}.row.grey .num{color:var(--soft)}
@@ -455,9 +458,12 @@ dialog::backdrop{background:rgba(30,5,17,.55)}
     </div>
     <p class="sr" id="nudge"></p>
     <div id="charms"></div>
+    <p id="perday" hidden></p>
     <p id="tabline" class="soft" hidden></p>
+    <div id="checkin"></div>
     <div id="recap"></div>
     <div id="leftover"></div>
+    <div id="backnote"></div>
     <div class="btns" id="quick"></div>
     <div id="nextout"></div>
     <div id="holdwrap" hidden><h2>Waiting</h2><div class="card" id="holds"></div></div>
@@ -762,8 +768,9 @@ function upgrade(d){
   if(typeof d.limits.wish!=="number")d.limits.wish=0;
   if(typeof d.limits.big!=="number")d.limits.big=50;
   var t=iso(new Date());if(!d.bigFrom)d.bigFrom=t<"2027-01-01"?"2027-01":t.slice(0,7);
-  /* Two practice weeks: the tab counts, but paying it back waits. */
-  if(!d.carry){var f=t<"2026-12-28"?"2026-12-28":week().a;d.carry={on:true,from:f,pay:t<"2027-01-11"?"2027-01-11":addDays(f,14),easy:10,hard:30,bad:60}}
+  /* The tab counts from last week, and paying it back starts right away. Older saves had two practice weeks, so those are switched over once. */
+  if(!d.carry)d.carry={on:true,from:addDays(week().a,-7),pay:week().a,easy:10,hard:30,bad:60};
+  else if(d.carry.pay==="2027-01-11"){d.carry.from="2026-12-21";d.carry.pay="2026-12-28"}
   return d;}
 var PARTS=[
   {id:"there",n:"Getting there",c:"rides"},
@@ -881,7 +888,7 @@ function logRow(e){var c=cat(e.c);
       var i=S.log.indexOf(e);S.log.splice(i,1);save();render();toast("Deleted",function(){S.log.splice(i,0,e)})}}}));}
 
 function nudge(left,lim,d){
-  if(left<0)return"You're "+money(left)+" over. It happens. Monday is a fresh purse.";
+  if(left<0)return"You're "+money(left)+" over. It happens. It's on your tab.";
   if(left<1)return"The purse is empty. Metro, leftovers, and Monday have you covered.";
   var per=left/d,p=lim?left/lim:0;
   if(d===1)return"Last day of the week. Whatever's left is a win.";
@@ -1548,7 +1555,7 @@ $("onceform").addEventListener("submit",function(ev){ev.preventDefault();var a=n
 var staleOk=0;
 function photos(d){return(d.ph?1:0)+(d.wishes||[]).concat(d.cart||[]).filter(function(x){return x.ph}).length}
 function photoWord(d){var n=photos(d);return n===0?"no photos":n===1?"1 photo":n+" photos"}
-$("swcopy").addEventListener("click",function(){var t=JSON.stringify(S),ok=function(){toast("Copied with "+photoWord(S))};
+$("swcopy").addEventListener("click",function(){var t=JSON.stringify(S),ok=function(){S.backed=iso(new Date());save();render();toast("Copied with "+photoWord(S)+". Paste it into Notes to keep it.")};
   /* Some browsers block the first way of copying, so try the older one, then leave the full text to copy by hand. */
   var older=function(){var a=el("textarea",{value:t,readOnly:true});a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;min-height:0;opacity:0";$("swdlg").append(a);a.focus();a.setSelectionRange(0,t.length);
     var did=false;try{did=document.execCommand("copy")}catch(e){}a.remove();
@@ -1614,9 +1621,32 @@ function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,a=do
   for(var i=0;i<7;i++){var d=addDays(a,i);if(d<S.start||d>today)continue;var v=pot(d,d);if(!best||v<best.v)best={d:d,v:v}}
   var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
   box.append(el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close recap",on:{click:function(){S.seen=a;save();render()}}}),
-    el("p",{cls:"script",text:"Your week"}),line("From the purse",money(spent)+" of "+money(jl)),line("Everything you logged",money(sum(L))),line("Let go",money(go)),
+    el("p",{cls:"script",text:dow===6?"This week":"Last week"}),line("From the purse",money(spent)+" of "+money(jl)),line("Everything you logged",money(sum(L))),line("Overruled",money(go)),
     best?line("Best day",fromIso(best.d).toLocaleDateString("en-US",{weekday:"long"})+", "+money(best.v)):null,
-    el("p",{cls:"darling",text:kept>0?"You kept "+money(kept)+" this week, darling.":"A little over this week, darling. Monday is a fresh purse."})));}
+    el("p",{cls:"darling",text:kept>0?"You kept "+money(kept)+" this week, darling.":"A little over this week, darling. It's on your tab."})));}
+/* What's left, spread over the days until Sunday, today included. */
+function rPerDay(){var w=week(),n=Math.round((fromIso(w.b)-fromIso(iso(new Date())))/864e5)+1,left=r2(jarFor(w.a)-pot(w.a,w.b)),e=$("perday");
+  e.hidden=false;e.textContent=left<=0?"Nothing left until Monday":n<=1?money(left)+" left for today":"About "+money(Math.floor(left/n))+" a day until Sunday";}
+/* The Sunday check-in compares what the card says with what's logged. It stays through Tuesday for the week before. */
+function rCheck(){var box=$("checkin"),w=week(),dow=(new Date().getDay()+6)%7,a=dow===6?w.a:dow<2?addDays(w.a,-7):null;box.replaceChildren();
+  if(!a||a<"2026-12-28"||addDays(a,6)<S.start)return;var c=(S.check||{})[a],b=addDays(a,6);if(c&&c.done)return;
+  var put=function(v){S.check=S.check||{};S.check[a]=v;save();render()},shut=function(){put({v:c?c.v:0,done:1})};
+  var card=el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Skip the check-in",on:{click:shut}}),el("p",{cls:"script",text:"Check-in"}));box.append(card);
+  if(!c){var i=el("input",{cls:"amt",inputMode:"decimal",autocomplete:"off",placeholder:"$","aria-label":"What your card says you spent"});
+    var go=function(){var t=i.value.trim(),v=/^\$?0+(\.0*)?$/.test(t)?0:num(t);if(v===null){toast("Enter a number, like 84.20");return}put({v:v})};
+    i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go()}});
+    card.append(el("p",{text:"What does your card say you spent "+(dow===6?"this":"last")+" week? Leave out bills and subscriptions."}),el("div",{cls:"btns checkrow"},i,el("button",{cls:"plain",type:"button",text:"Check",on:{click:go}})));return}
+  var gap=r2(c.v-sum(S.log.filter(function(e){return e.d>=a&&e.d<=b}))),again=el("button",{cls:"plain",type:"button",text:"Change the number",on:{click:function(){delete S.check[a];save();render()}}});
+  if(Math.abs(gap)<1)card.append(el("p",{text:"It all matches. Nothing's missing."}),el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Done",on:{click:shut}})));
+  else if(gap>0)card.append(el("p",{text:money(gap)+" isn't logged yet. Look through your card and add what's missing."}),el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Log it",on:{click:function(){
+      openAdd({c:"other",a:gap,n:""});var t=iso(new Date());$("date").value=t<b?t:b}}}),again));
+  else card.append(el("p",{text:"You logged "+money(gap)+" more than your card shows. Something may be pending, or you paid another way."}),el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"That's right",on:{click:shut}}),again));}
+/* Everything lives on this device, so ask for a backup copy once a month. */
+function rBackup(){var box=$("backnote"),t=iso(new Date()),last=S.backed||S.start||t;box.replaceChildren();if(S.backed&&addDays(last,30)>t)return;if(!S.backed&&addDays(last,3)>t)return;
+  if(S.backlater&&S.backlater>t)return;
+  box.append(el("article",{cls:"recap"},el("p",{cls:"script",text:"Save a copy"}),el("p",{text:"Everything in here lives only on this device. Copy it and paste it into Notes."}),
+    el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Copy it",on:{click:function(){$("swcopy").click()}}}),
+      el("button",{cls:"plain",type:"button",text:"Next week",on:{click:function(){S.backlater=addDays(t,7);save();render()}}}))))}
 function longDay(s){return fromIso(s).toLocaleDateString("en-US",{month:"long",day:"numeric"})}
 /* The tab, in small print under the purse, with the day it'd be paid off. */
 function rTab(){var c=S.carry,x=ledger().now,e=$("tabline"),t="",today=iso(new Date());
@@ -1675,7 +1705,7 @@ function rWords(){var W=S.words||{},ks=Object.keys(W).sort(),box=$("words");box.
 function wishPic(x){var big=x.p>BIG,f=x.p?Math.min(1,(x.sv||0)/x.p):0;if(!big||f>=1)return el("img",{src:x.ph,alt:x.n});
   var c=el("img",{src:x.ph,alt:""});c.style.clipPath="inset("+(100-f*100).toFixed(1)+"% 0 0 0)";
   return el("span",{cls:"fillpic"},el("img",{cls:"grey",src:x.ph,alt:x.n+", "+Math.round(f*100)+"% saved"}),c)}
-function rExtra(){if(!S.start)S.start=iso(new Date());rCharms();rTab();rRecap();rLeft();rQuick();rNext();rHist();rCloset();rWords();monthView();
+function rExtra(){if(!S.start)S.start=iso(new Date());rCharms();rPerDay();rTab();rCheck();rRecap();rLeft();rBackup();rQuick();rNext();rHist();rCloset();rWords();monthView();
   document.querySelectorAll("#planseg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.p===planTab))})}
 document.querySelectorAll("#planseg button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.p);render()})});
 $("gear").addEventListener("click",function(){show($("v-setup").hidden?"setup":"today");render()});
