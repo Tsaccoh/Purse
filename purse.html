@@ -121,7 +121,14 @@ nav button{font-size:15px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .split>div+div{border-left:1.5px solid rgba(38,48,10,.25);padding-left:16px}
 #v-back .tick{font-size:15px;font-weight:600;margin-top:4px}
-.recbtns{display:flex;justify-content:center;gap:16px;margin:0 0 12px}.recbtns [aria-expanded=true]{font-weight:800}
+.recbtns{display:flex;justify-content:center;gap:12px;margin:4px 0 16px}
+/* Cream pills with a gold rim and a thin inner line, like the recap card. The open one fills with gold. */
+.weekbtn{min-height:44px;padding:0 20px;border:1.5px solid #c9963f;border-radius:22px;background:#fffaf2;color:#4a1626;box-shadow:inset 0 0 0 3px #fffaf2,inset 0 0 0 4px #e6cf9c;font:700 15px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
+.weekbtn[aria-expanded=true]{background:linear-gradient(160deg,#ecd9a0,#c9a052);box-shadow:none}
+.weekbtn:active{transform:scale(.96)}
+h1,h2,.script,.seg button,nav button{text-transform:capitalize}
+/* Room for the gear and switch buttons, so they never sit on the first line. */
+#v-setup{padding-top:60px}
 #backnote{display:flex;justify-content:center;gap:16px;margin:6px 0 14px}#backnote:empty{display:none}
 #rptdlg .rptin{padding:20px}#rptdlg h2{margin:0 0 12px}
 .rptdates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.rptdates input,#rptwhen{width:100%;min-width:0}
@@ -1643,7 +1650,7 @@ var recSel=null;
 function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,A={now:w.a,last:addDays(w.a,-7)},auto=dow===6?"now":dow<2?"last":"";box.replaceChildren();
   if(recSel===null)recSel=auto&&S.seen!==A[auto]&&S.log.some(function(e){return e.d>=A[auto]&&e.d<=addDays(A[auto],6)})?auto:"";
   var pick=function(k){if(recSel===k&&k===auto)S.seen=A[k];recSel=recSel===k?"":k;save();render()},row=el("div",{cls:"recbtns"});
-  [["now","This week"],["last","Last week"]].forEach(function(x){row.append(el("button",{cls:"tiny",type:"button",text:x[1],"aria-expanded":String(recSel===x[0]),on:{click:function(){pick(x[0])}}}))});box.append(row);
+  [["last","\u2039 Last Week"],["now","This Week \u203A"]].forEach(function(x){row.append(el("button",{cls:"weekbtn",type:"button",text:x[1],"aria-label":x[1].replace(/[\u2039\u203A]/g,"").trim(),"aria-expanded":String(recSel===x[0]),on:{click:function(){pick(x[0])}}}))});box.append(row);
   if(!recSel)return;var isNow=recSel==="now",a=A[recSel],b=addDays(a,6),L=S.log.filter(function(e){return e.d>=a&&e.d<=b});
   var spent=pot(a,b),go=sum((S.kept||[]).filter(function(k){return k.d>=a&&k.d<=b})),jl=jarFor(a),kept=Math.max(0,jl-spent)+go,best=null,today=iso(new Date());
   for(var i=0;i<7;i++){var d=addDays(a,i);if(d<S.start||d>today)continue;var v=pot(d,d);if(!best||v<best.v)best={d:d,v:v}}
