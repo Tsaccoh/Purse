@@ -136,6 +136,8 @@ nav button{font-size:15px}
 .farerow button{padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-color:#c9963f}.farerow b{font-size:20px}
 #farebox p{margin:10px 0 6px;font-size:15px}#fareway{width:100%}.tallyline{display:flex;justify-content:space-between;margin:14px 0 6px;font-weight:700}
 .recbtns{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0 16px}
+#tripdlg .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tripdlg .two label{min-width:0}#tripdlg input[type=date]{width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
+button.x:focus{outline:none}button.x:focus-visible{outline:2px solid #c9963f;outline-offset:-4px;border-radius:50%}
 .nextseg{margin:6px 0 14px}
 .whatif{text-align:center;font-weight:700;font-size:18px;margin:6px 0 4px}
 .recap input[type=range]{width:100%;min-height:44px;margin:0;accent-color:#9c233f}
@@ -790,7 +792,10 @@ function period(g){return g==="week"||(g!=="big"&&S.per&&S.per[g]==="week")?"wee
 /* The big pot fills a little each month and what isn't used stays in it. */
 function bigPot(){var a=S.bigFrom.split("-"),d=new Date();return r2(Math.max(0,(d.getFullYear()-a[0])*12+d.getMonth()+1-a[1]+1)*S.limits.big+(S.bigAdd||0))}
 /* One-time payments, like a cabin trip, come out of the pot when they're ticked as paid. */
-function bigSpent(){var f=S.bigFrom+"-01";return r2(sum(S.log.filter(function(e){return cat(e.c).g==="big"&&e.d>=f}))+sum(S.once.filter(function(x){return x.done&&x.on&&x.on>=f})))}
+function bigSpent(){var f=S.bigFrom+"-01";return r2(sum(S.log.filter(function(e){return cat(e.c).g==="big"&&e.d>=f}))+sum(S.once.filter(function(x){return x.done&&x.on&&x.on>=f}))+tripPaid(f))}
+/* Trip costs come out of the big pot when they're ticked as paid, up to the part the pot is covering. */
+function tripPaid(f){return(S.trips||[]).filter(function(t){return t.k==="go"&&t.on}).reduce(function(s,t){
+  var p=Object.keys(t.on).reduce(function(n,k){return n+(t.on[k]&&t.on[k]>=f?t.c[k]||0:0)},0);return s+Math.min(p,t.f.budget||0)},0)}
 /* The tab. Going over a week adds to it, and later weeks pay it back with a smaller jar.
    Small tabs take c.easy a week. At c.bad or more it's reset mode, c.hard a week, until c.hard or less is owed.
    What's left at the end of a week pays the tab first, and only then counts as leftovers. */
@@ -1180,7 +1185,7 @@ function rOut(){var box=$("outs");box.replaceChildren();
     box.append(c);});}
 /* Trips: k is "go" or "dream". c holds costs, f holds where the money comes from, paid marks what's booked. */
 var COSTS=[{id:"travel",n:"Getting there",h:"#d6285a"},{id:"stay",n:"Place to stay",h:"#8fae3a"},{id:"spend",n:"Spending money",h:"#5b93cf"},{id:"extra",n:"Everything Else",h:"#dd9a2b"}];
-var FROM=[{id:"budget",n:"Monthly budget"},{id:"patreon",n:"Patreon or extra money"},{id:"paycheck",n:"Paychecks"},{id:"savings",n:"Savings"},{id:"gift",n:"Gift or someone else"}];
+var FROM=[{id:"budget",n:"Big pot"},{id:"patreon",n:"Patreon or extra money"},{id:"paycheck",n:"Paychecks"},{id:"savings",n:"Savings"},{id:"gift",n:"Gift or someone else"}];
 var tripKind="go",curTrip=null;
 function tot(list,o){return Math.round(list.reduce(function(t,x){return t+(o[x.id]||0)},0)*100)/100}
 function dates(t){if(!t.a)return"No dates yet";return t.b&&t.b!==t.a?day(t.a)+" to "+day(t.b):day(t.a)}
@@ -1206,7 +1211,7 @@ function rTrip(){
     COSTS.forEach(function(x){if(!t.c[x.id])return;var d=el("span",{cls:"dot"});d.style.background=x.h;
       var row=el("div",{cls:"item"},d,el("span",{cls:"grow",text:x.n}),el("span",{cls:"num",text:money(t.c[x.id])}));
       if(t.k==="go"){var c=el("input",{type:"checkbox",cls:"check",checked:!!t.paid[x.id],"aria-label":x.n+" paid"});
-        c.addEventListener("change",function(){t.paid[x.id]=c.checked;save();render()});row.append(c)}
+        c.addEventListener("change",function(){var td=iso(new Date()),bf=S.bigFrom+"-01";t.paid[x.id]=c.checked;t.on=t.on||{};t.on[x.id]=c.checked?(td<bf?bf:td):"";save();render()});row.append(c)}
       card.append(row)});
     card.append(el("h3",{text:"Where it's coming from"}));
     var bar=el("i",{cls:gap>0?"low":""});bar.style.width=(cost?Math.min(100,have/cost*100):0)+"%";
@@ -1215,6 +1220,8 @@ function rTrip(){
     var months=days!==null&&days>0?Math.max(1,Math.floor(days/30)):0;
     card.append(el("p",{cls:"fit"+(gap>0&&t.k==="go"?" over":""),text:!cost?"Add some costs to see the plan.":gap<=0?"Fully covered."
       :"Still need "+money(gap)+(months>1?", about "+money(Math.ceil(gap/months))+" a month until you leave.":".")}));
+    if(t.k==="go"&&t.f.budget&&paid<cost){var pl=r2(bigPot()-bigSpent()),nd=r2(Math.max(0,t.f.budget-paid));
+      card.append(el("p",{cls:"fit"+(pl<nd?" over":""),text:pl<nd?"Your big pot only has "+money(Math.max(0,pl))+", so it's "+money(r2(nd-Math.max(0,pl)))+" short.":"Your big pot has "+money(pl)+", so it can cover this."}))}
     card.append(el("div",{cls:"btns"},el("button",{cls:"plain",type:"button",text:"Edit",on:{click:function(){openTrip(t)}}}),
       el("button",{cls:"plain",type:"button",text:t.k==="dream"?"Make it real":"Move to dreams",on:{click:function(){
         var was=t.k;t.k=was==="dream"?"go":"dream";tripKind=t.k;save();render();toast(t.k==="go"?"It's happening!":"Saved for later",function(){t.k=was;tripKind=was})}}})));
