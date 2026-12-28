@@ -121,6 +121,7 @@ nav button{font-size:15px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .split>div+div{border-left:1.5px solid rgba(38,48,10,.25);padding-left:16px}
 #v-back .tick{font-size:15px;font-weight:600;margin-top:4px}
+.recbtns{display:flex;justify-content:center;gap:16px;margin:0 0 12px}.recbtns [aria-expanded=true]{font-weight:800}
 #backnote{display:flex;justify-content:center;gap:16px;margin:6px 0 14px}#backnote:empty{display:none}
 #rptdlg .rptin{padding:20px}#rptdlg h2{margin:0 0 12px}
 .rptdates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.rptdates input,#rptwhen{width:100%;min-width:0}
@@ -1637,15 +1638,20 @@ function rCharms(){var box=$("charms"),w=week().a,today=iso(new Date()),got=0;bo
     var s=el("span",{cls:"charm "+st});s.innerHTML='<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>';box.append(s)});
   box.setAttribute("role","img");box.setAttribute("aria-label",got+(got===1?" charm":" charms")+" this week for days you didn't touch the purse");}
 /* Shows on Sunday for the week that's ending, and Monday or Tuesday for the one before. */
-function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,a=dow===6?w.a:dow<2?addDays(w.a,-7):null;box.replaceChildren();
-  if(!a||S.seen===a||addDays(a,6)<S.start)return;var b=addDays(a,6),L=S.log.filter(function(e){return e.d>=a&&e.d<=b});if(!L.length&&!(S.kept||[]).length)return;
+/* Two small buttons open either week anytime. The one above opens by itself until it's been closed once. */
+var recSel=null;
+function rRecap(){var box=$("recap"),w=week(),dow=(new Date().getDay()+6)%7,A={now:w.a,last:addDays(w.a,-7)},auto=dow===6?"now":dow<2?"last":"";box.replaceChildren();
+  if(recSel===null)recSel=auto&&S.seen!==A[auto]&&S.log.some(function(e){return e.d>=A[auto]&&e.d<=addDays(A[auto],6)})?auto:"";
+  var pick=function(k){if(recSel===k&&k===auto)S.seen=A[k];recSel=recSel===k?"":k;save();render()},row=el("div",{cls:"recbtns"});
+  [["now","This week"],["last","Last week"]].forEach(function(x){row.append(el("button",{cls:"tiny",type:"button",text:x[1],"aria-expanded":String(recSel===x[0]),on:{click:function(){pick(x[0])}}}))});box.append(row);
+  if(!recSel)return;var isNow=recSel==="now",a=A[recSel],b=addDays(a,6),L=S.log.filter(function(e){return e.d>=a&&e.d<=b});
   var spent=pot(a,b),go=sum((S.kept||[]).filter(function(k){return k.d>=a&&k.d<=b})),jl=jarFor(a),kept=Math.max(0,jl-spent)+go,best=null,today=iso(new Date());
   for(var i=0;i<7;i++){var d=addDays(a,i);if(d<S.start||d>today)continue;var v=pot(d,d);if(!best||v<best.v)best={d:d,v:v}}
   var line=function(l,v){return el("div",{cls:"item"},el("span",{cls:"grow",text:l}),el("span",{cls:"num",text:v}))};
-  box.append(el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close recap",on:{click:function(){S.seen=a;save();render()}}}),
-    el("p",{cls:"script",text:dow===6?"This week":"Last week"}),line("From the purse",money(spent)+" of "+money(jl)),line("Everything you logged",money(sum(L))),line("Overruled",money(go)),
+  box.append(el("article",{cls:"recap"},el("button",{cls:"x",type:"button",text:"×","aria-label":"Close recap",on:{click:function(){pick(recSel)}}}),
+    el("p",{cls:"script",text:isNow?"This week":"Last week"}),line("From the purse",money(spent)+" of "+money(jl)),line("Everything you logged",money(sum(L))),line("Overruled",money(go)),
     best?line("Best day",fromIso(best.d).toLocaleDateString("en-US",{weekday:"long"})+", "+money(best.v)):null,
-    el("p",{cls:"darling",text:kept>0?"You kept "+money(kept)+" this week, darling.":"A little over this week, darling. It's on your tab."})));}
+    el("p",{cls:"darling",text:isNow&&dow<6?(jl-spent>0?money(r2(jl-spent))+" to go, darling.":"Nothing left until Monday, darling."):kept>0?"You kept "+money(kept)+(isNow?" this week":" last week")+", darling.":"A little over this week, darling. It's on your tab."})));}
 /* What's left, spread over the days until Sunday, today included. */
 function rPerDay(){var w=week(),n=Math.round((fromIso(w.b)-fromIso(iso(new Date())))/864e5)+1,left=r2(jarFor(w.a)-pot(w.a,w.b)),e=$("perday");
   e.hidden=false;e.textContent=left<=0?"Nothing left until Monday":n<=1?money(left)+" left for today":"About "+money(Math.floor(left/n))+" a day until Sunday";}
